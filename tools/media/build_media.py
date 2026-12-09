@@ -30,15 +30,16 @@ VAULT_IMG_DIRS = [
     Path.home() / "Library/Mobile Documents/iCloud~md~obsidian/Documents/valt/07_🎨_コンテンツ素材/画像生成",
     Path.home() / "Library/Mobile Documents/iCloud~md~obsidian/Documents/valt/07_🎨_コンテンツ素材",
 ]
-INTERNAL = re.compile(r"(元ネタ|生成[：:]|/x-post|社内メモ|音声メモ|録音|下書き|^tags?:)", re.I)
-BODY_INTERNAL = re.compile(r"(元ネタ|生成[：:]|/x-post|社内メモ)")  # 本文の途中の引用でも、これがあれば載せない
+INTERNAL = re.compile(r"(^(元ネタ|生成|社内メモ|メモ|音声メモ|録音|下書き|tags?)\s*[：:]|/x-post)", re.I)  # 「ラベル：」で始まる行だけを社内メモとみなす
+BODY_INTERNAL = re.compile(r"(^(元ネタ|生成|社内メモ)\s*[：:]|/x-post)")  # 本文の途中の引用でも、これがあれば載せない
 DROPPED = []
 TAGS_LINE = re.compile(r"^tags?:\s*(#\S+(\s+#\S+)*)\s*$", re.I)
 DRAFT_STATUS = re.compile(r"(下書き|draft|未公開|非公開)", re.I)
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 CARD_MARK = "<!-- MEDIA:AUTO-CARDS (build_media.py が新しい記事をここに足す) -->"
 # 絵文字（社長判定「絵文字はチープ」）。記号の ― ・ → などは残す
-EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿️‍⃣]")
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\uFE0F\u200D\u20E3"
+                   "⌚⌛⏩⏪⏫⏬⏰⏳◽◾☔☕♈♉♊♋♌♍♎♏♐♑♒♓♿⚓⚡⚪⚫⚽⚾⛄⛅⛎⛔⛪⛲⛳⛵⛺⛽✅✊✋✨❌❎❓❔❕❗➕➖➗➰➿⬛⬜⭐⭕]")
 
 
 def esc(s):
@@ -52,23 +53,42 @@ def clean(s):
 def inline(s):
     """Markdown の行内記法 → HTML（先にエスケープしてから置換するので、原稿の < > & は無害になる）。"""
     s = esc(clean(s))
-    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    codes = []
+
+    def keep_code(m):  # `コード` の中身は後の置換から守る
+        codes.append(m.group(1))
+        return f"\x00{len(codes) - 1}\x00"
+    s = re.sub(r"`([^`]+)`", keep_code, s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
-    s = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", s)
+    # 和文は前後が文字でも強調にする（*強調*）。** は上で処理済み
+    s = re.sub(r"(?<!\*)\*(?![\s*])(.+?)(?<![\s*])\*(?!\*)", r"<em>\1</em>", s)
+    links = []
+
+    def keep_link(html_a):
+        links.append(html_a)
+        return f"\x01{len(links) - 1}\x01"
     s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
-               r'<a href="\2" target="_blank" rel="noopener">\1</a>', s)
+               lambda m: keep_link(f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>'), s)
     s = re.sub(r"\[\[([^\]|]+)\|([^\]]+)\]\]", r"\2", s)   # [[ノート|表示名]] → 表示名
     s = re.sub(r"\[\[([^\]]+)\]\]", r"\1", s)              # [[ノート]] → ノート
-    # 地の文の URL をリンクに（すでに <a> の中にあるものは除く）
-    s = re.sub(r'(?<!href=")(?<!">)(https?://[^\s<"]+)',
-               r'<a href="\1" target="_blank" rel="noopener">\1</a>', s)
+    # 地の文の URL をリンクに。URL に使える半角の文字だけを拾う（直後の日本語を巻き込まない）
+    def bare(m):
+        url = m.group(0)
+        tail = ""
+        while url and url[-1] in ".,;:!?)":
+            tail = url[-1] + tail
+            url = url[:-1]
+        return keep_link(f'<a href="{url}" target="_blank" rel="noopener">{url}</a>') + tail
+    s = re.sub(r"https?://(?:[A-Za-z0-9\-._~:/?#\[\]@!$'()*+,;=%]|&amp;)+", bare, s)
+    s = re.sub(r"\x01(\d+)\x01", lambda m: links[int(m.group(1))], s)
+    s = re.sub(r"\x00(\d+)\x00", lambda m: f"<code>{codes[int(m.group(1))]}</code>", s)
     return s
 
 
 class Images:
     def __init__(self, src_dirs, out_dir, rel_dir, dry):
         self.src_dirs, self.out_dir, self.rel_dir, self.dry = src_dirs, out_dir, rel_dir, dry
-        self.done, self.missing, self.sources = {}, [], {}
+        self.done, self.missing, self.sources, self.ambiguous = {}, [], {}, []
 
     def find(self, name):
         name = unquote(name.split("|")[0].strip())
@@ -80,8 +100,11 @@ class Images:
                 return d / name
         for d in self.src_dirs:
             hits = sorted(h for h in d.rglob(Path(name).name) if h.is_file()) if d.exists() else []
-            if hits:
+            if len(hits) == 1:
                 return hits[0]
+            if len(hits) > 1:  # 同じ名前の別画像が複数ある＝どれか決められないので使わない
+                self.ambiguous.append(f"{name}（{len(hits)}件: " + " / ".join(str(h) for h in hits[:3]) + "）")
+                return None
         return None
 
     def use(self, name):
@@ -308,6 +331,8 @@ def render(body, images):
                 k += 1
             if cover is None:
                 cover = rel
+                if cap:  # 表紙は背景になり説明文を付けられないので、本文の段落として残す
+                    out_blocks.append(("p", f"<em>{cap}</em>"))
             else:
                 fc = f"<figcaption>{cap}</figcaption>" if cap else ""
                 out_blocks.append(("fig", f'<figure class="media-figure"><img src="{rel}" alt="{esc(alt) or (cap or "")}" loading="lazy" decoding="async">{fc}</figure>'))
@@ -514,6 +539,8 @@ def main():
         print(f"  {rel} ← {s}")
     for x in DROPPED:
         print(f"ℹ 社内メモとして載せなかった引用: {x}")
+    if imgs.ambiguous:
+        sys.exit("⚠ 同じ名前の画像が複数あり、どれを使うか決められません。原稿と同じフォルダに画像を置くか --image-dir で場所を指定してください:\n  " + "\n  ".join(imgs.ambiguous))
     if imgs.missing:
         print("⚠ 見つからない画像: " + ", ".join(imgs.missing))
     if a.dry_run:
