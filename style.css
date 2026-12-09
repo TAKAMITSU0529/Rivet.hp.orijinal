@@ -4599,3 +4599,6 @@ body.page-home .intro { overflow-x: clip; }
   body.page-home .contact-title { font-size: 34px; line-height: 1.15; margin-bottom: 20px; }
   body.page-home .contact p { font-size: 15px; line-height: 1.8; margin-bottom: 32px; }
 }
+
+/* ===== CASE STUDY：制作実績カードの依頼主の名前（2026-12-09） ===== */
+.work-desc .work-client { display: inline-block; margin-bottom: .4rem; font-size: .85em; font-weight: 600; letter-spacing: .03em; color: var(--text-color); }
