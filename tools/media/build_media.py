@@ -267,7 +267,7 @@ def render(body, images):
             flush_all()
             code = []
             continue
-        img = re.fullmatch(r"!\[\[([^\]]+)\]\]", s) or re.fullmatch(r"!\[([^\]]*)\]\(([^)\s]+)\)", s)
+        img = re.fullmatch(r"!\[\[([^\]]+)\]\]", s) or re.fullmatch(r"!\[([^\]]*)\]\(<?([^)>]+?)>?(?:\s+\"[^\"]*\")?\)", s)
         if img:
             flush_all()
             name = img.group(1) if s.startswith("![[") else img.group(2)
@@ -277,9 +277,7 @@ def render(body, images):
                 blocks.append(("img", (rel, alt)))
             continue
         if not s:
-            flush_para(); flush_quote(); flush_table()
-            if lst and lst[0] == "ul":
-                flush_list()
+            flush_para(); flush_quote(); flush_table()  # 箇条の間の空行では箇条を切らない（次が地の文なら切れる）
             continue
         if re.fullmatch(r"-{3,}|\*{3,}", s):
             flush_all()
