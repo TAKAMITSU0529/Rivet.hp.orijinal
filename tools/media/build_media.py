@@ -21,7 +21,7 @@
   - 日付はファイル名先頭の YYYY-MM-DD（無ければ設定欄の date/created、それも無ければ今日）
   - 設定欄に draft: true、または status に「下書き」「draft」「未公開」があれば作らずに止まる
 """
-import argparse, datetime, html, re, sys
+import argparse, datetime, hashlib, html, re, sys
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -85,6 +85,7 @@ class Images:
         return None
 
     def use(self, name):
+        name = unquote(name.split("|")[0].strip())
         if name in self.done:
             return self.done[name]
         src = self.find(name)
@@ -147,7 +148,7 @@ def parse(md_text):
     while i < len(lines) and TAGS_LINE.match(lines[i].strip()):
         add_tags(lines[i]); i += 1; skip_blank()
     if i < len(lines) and lines[i].startswith("# "):
-        title = clean(lines[i][2:])
+        title = re.sub(r"^\d{4}-\d{2}-\d{2}[_\s]+", "", clean(lines[i][2:]))  # 題の頭の日付は外す
         i += 1
     # 題の直後の引用ブロック：1行でも社内メモの印があれば、その引用ブロックを丸ごと載せない
     while True:
@@ -354,8 +355,13 @@ def next_number():
     return max(nums or [0]) + 1
 
 
+def source_id(src_name):
+    """原稿のファイル名は公開ページに出さず、短い印（ハッシュ）だけ残す。"""
+    return hashlib.sha256(src_name.encode("utf-8")).hexdigest()[:12]
+
+
 def already_built(src_name):
-    tag = f"<!-- media-source: {esc(src_name)} -->"
+    tag = f"<!-- media-source: {source_id(src_name)} -->"
     for p in ROOT.glob("media-*.html"):
         if tag in p.read_text(encoding="utf-8"):
             return p.name
@@ -366,7 +372,7 @@ def page_html(tpl, d):
     head, rest = tpl.split("<main>", 1)
     _, tail = rest.split("</main>", 1)
     head = re.sub(r"<!--.*?-->\s*", "", head, count=1, flags=re.S)  # テンプレの使い方コメントを除く
-    head = head.replace("<!DOCTYPE html>", f"<!DOCTYPE html>\n<!-- media-source: {esc(d['source'])} -->", 1)
+    head = head.replace("<!DOCTYPE html>", f"<!DOCTYPE html>\n<!-- media-source: {source_id(d['source'])} -->", 1)
     head = head.replace("<title>★記事タイトル★ | Media | Rivet</title>",
                         f"<title>{esc(d['title'])} | Media | Rivet</title>\n"
                         f"    <meta name=\"description\" content=\"{esc(d['excerpt'])}\">\n"
@@ -493,6 +499,10 @@ def main():
                   ROOT / rel_dir, rel_dir, a.dry_run)
     lead, body_html, cover, chars = render(body, imgs)
     plain_lead = html.unescape(re.sub(r"<[^>]+>", "", lead).replace("\n", ""))
+    if not plain_lead:  # リード文が無い原稿は、本文の最初の段落（無ければ最初の引用）を紹介文にする
+        no_quote = re.sub(r"<blockquote.*?</blockquote>|<figure.*?</figure>", "", body_html, flags=re.S)
+        paras = re.findall(r"<p>(.*?)</p>", no_quote, re.S) or re.findall(r"<p>(.*?)</p>", body_html, re.S)
+        plain_lead = html.unescape(re.sub(r"<[^>]+>", "", "".join(paras[:4])).replace("\n", ""))
     excerpt = (plain_lead[:70] + "…") if len(plain_lead) > 70 else plain_lead
     d = dict(title=title, tags=tags, tag=a.tag or (tags[0] if tags else "AI活用"), date_dot=date.replace("-", "."),
              minutes=max(1, round(chars / 500)), lead=lead, body=body_html, cover=cover, excerpt=excerpt,
