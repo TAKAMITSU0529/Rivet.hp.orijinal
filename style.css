@@ -4599,3 +4599,31 @@ body.page-home .intro { overflow-x: clip; }
   body.page-home .contact-title { font-size: 34px; line-height: 1.15; margin-bottom: 20px; }
   body.page-home .contact p { font-size: 15px; line-height: 1.8; margin-bottom: 32px; }
 }
+
+/* ===== Media 記事：原稿から自動生成した本文の部品（tools/media/build_media.py・2026-12-09） =====
+   すべて .media-auto（自動生成記事の本文の箱）の中だけに効かせる。既存の手書き記事 media-001〜005 には影響させない */
+.media-auto .media-figure { margin: 2rem 0; }
+.media-auto .media-figure img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.media-auto .media-figure figcaption { margin: .7rem 0 0; font-size: .85rem; line-height: 1.7; color: var(--text-secondary); text-align: center; letter-spacing: .02em; }
+.media-auto .media-quote { margin: 1.5rem 0; padding: 1rem 1.4rem; background: rgba(16, 185, 129, .06); border-left: 3px solid var(--accent-primary); border-radius: 0 12px 12px 0; }
+.media-auto .media-quote p { margin: 0 0 .4rem; color: var(--text-primary); }
+.media-auto .media-quote ul { margin: .4rem 0 0; }
+.media-auto .media-quote li { color: var(--text-primary); }
+.media-auto .media-hr { border: 0; border-top: 1px solid rgba(16, 185, 129, .2); margin: 2.5rem 0; }
+.media-auto .media-hr:last-child { display: none; }  /* 章の終わりの区切り線は次の h2 の下線と二重になるので消す */
+.media-auto code { font-size: .9em; background: rgba(0, 0, 0, .05); padding: .1em .35em; border-radius: 4px; }
+.media-auto .media-code { margin: 1.5rem 0; padding: 1rem 1.2rem; background: #0f172a; color: #e2e8f0; border-radius: 12px; overflow-x: auto; font-size: .85rem; line-height: 1.7; }
+.media-auto .media-code code { background: none; padding: 0; color: inherit; }
+.media-auto em { font-style: normal; }  /* 和文の斜体（擬似斜体）は崩れて見えるので立てる */
+.media-auto .media-section h2 { margin-top: 1rem; }
+.media-auto .media-section h3 { font-size: 1.15rem; font-weight: 700; line-height: 1.55; color: var(--text-primary); margin: 2.6rem 0 .9rem; padding-left: .75rem; border-left: 3px solid var(--accent-primary); }
+.media-auto .media-table-wrap { overflow-x: auto; margin: 1.5rem 0; }
+.media-auto .media-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.media-auto .media-table th, .media-auto .media-table td { padding: .7rem .9rem; border-bottom: 1px solid rgba(16, 185, 129, .18); text-align: left; vertical-align: top; color: var(--text-secondary); }
+.media-auto .media-table th { color: var(--text-primary); font-weight: 700; background: rgba(16, 185, 129, .06); white-space: nowrap; }
+@media (max-width: 768px) {
+    .media-auto .media-figure { margin: 1.5rem 0; }
+    .media-auto .media-figure img { border-radius: 10px; }
+    .media-auto .media-figure figcaption { text-align: left; }
+    .media-auto .media-section h3 { font-size: 1.08rem; margin-top: 2.2rem; }
+}
