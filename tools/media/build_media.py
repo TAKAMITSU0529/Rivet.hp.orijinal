@@ -267,7 +267,7 @@ def render(body, images):
             flush_all()
             code = []
             continue
-        img = re.fullmatch(r"!\[\[([^\]]+)\]\]", s) or re.fullmatch(r"!\[([^\]]*)\]\(<?([^)>]+?)>?(?:\s+\"[^\"]*\")?\)", s)
+        img = re.fullmatch(r"!\[\[([^\]]+)\]\]", s) or re.fullmatch(r"!\[([^\]]*)\]\(<?([^)>]+?)>?(?:\s+(?:\"[^\"]*\"|'[^']*'|“[^”]*”|「[^」]*」|\([^)]*\)))?\)", s)
         if img:
             flush_all()
             name = img.group(1) if s.startswith("![[") else img.group(2)
