@@ -834,4 +834,147 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // ── Mobile Navigation Drawer (.menu-toggle 搭載ページ共通：index / case-* / media-*・Designer設計 2026-12-18) ──
+    const menuToggle = document.querySelector('.menu-toggle');
+    const desktopNav = document.querySelector('.desktop-nav');
+    const siteHeader = document.querySelector('.header');
+    if (menuToggle && desktopNav) {
+        const panelId = 'mobile-nav-panel';
+        const desktopMql = window.matchMedia('(min-width: 769px)');
+        menuToggle.setAttribute('role', 'button');
+        menuToggle.setAttribute('aria-label', 'メニューを開く');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-controls', panelId);
+        const syncToggleA11y = () => {
+            if (desktopMql.matches) {
+                menuToggle.setAttribute('tabindex', '-1');
+                menuToggle.setAttribute('aria-hidden', 'true');
+            } else {
+                menuToggle.setAttribute('tabindex', '0');
+                menuToggle.removeAttribute('aria-hidden');
+            }
+        };
+        syncToggleA11y();
+
+        const jaMap = {
+            'service': '事業紹介',
+            'work': '制作・開発事例',
+            'media': 'メディア',
+            'about us': '私たちについて',
+            'contact': 'お問い合わせ'
+        };
+
+        const backdrop = document.createElement('div');
+        backdrop.className = 'mobile-nav-backdrop';
+        backdrop.setAttribute('aria-hidden', 'true');
+
+        const panel = document.createElement('nav');
+        panel.id = panelId;
+        panel.className = 'mobile-nav-panel';
+        panel.setAttribute('data-mobile-menu', 'true');
+        panel.setAttribute('aria-label', 'モバイルナビゲーション');
+        panel.setAttribute('aria-hidden', 'true');
+
+        const list = document.createElement('ul');
+        list.className = 'mobile-nav-list';
+        let contactHref = 'contact.html';
+        const currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+
+        desktopNav.querySelectorAll('a').forEach((origLink) => {
+            const label = (origLink.textContent || '').trim();
+            const key = label.toLowerCase();
+            const href = origLink.getAttribute('href') || '#';
+            if (key === 'contact') {
+                contactHref = href;
+                return;
+            }
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.className = 'mobile-nav-link';
+            a.href = href;
+            if (origLink.classList.contains('active') || href.toLowerCase() === currentFile) {
+                a.classList.add('is-current');
+            }
+            const enSpan = document.createElement('span');
+            enSpan.className = 'mobile-nav-en';
+            enSpan.textContent = label;
+            const jaSpan = document.createElement('span');
+            jaSpan.className = 'mobile-nav-ja';
+            jaSpan.textContent = jaMap[key] || '';
+            a.appendChild(enSpan);
+            a.appendChild(jaSpan);
+            li.appendChild(a);
+            list.appendChild(li);
+        });
+
+        panel.appendChild(list);
+
+        const cta = document.createElement('a');
+        cta.className = 'mobile-nav-cta';
+        cta.href = contactHref;
+        const ctaEn = document.createElement('span');
+        ctaEn.className = 'mobile-nav-cta-en';
+        ctaEn.textContent = 'Contact';
+        const ctaJa = document.createElement('span');
+        ctaJa.className = 'mobile-nav-cta-ja';
+        ctaJa.textContent = 'お問い合わせ ↗';
+        cta.appendChild(ctaEn);
+        cta.appendChild(ctaJa);
+        panel.appendChild(cta);
+
+        document.body.appendChild(backdrop);
+        document.body.appendChild(panel);
+
+        let isOpen = false;
+        const syncHeaderHeight = () => {
+            if (!siteHeader) return;
+            const h = Math.round(siteHeader.getBoundingClientRect().height);
+            if (h > 0) {
+                document.documentElement.style.setProperty('--mobile-header-h', `${h}px`);
+            }
+        };
+
+        const setOpen = (next, restoreFocus = false) => {
+            isOpen = next;
+            if (isOpen) syncHeaderHeight();
+            menuToggle.classList.toggle('is-open', isOpen);
+            backdrop.classList.toggle('is-open', isOpen);
+            panel.classList.toggle('is-open', isOpen);
+            document.body.classList.toggle('menu-open', isOpen);
+            menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            menuToggle.setAttribute('aria-label', isOpen ? 'メニューを閉じる' : 'メニューを開く');
+            panel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+            backdrop.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+            if (typeof lenis !== 'undefined' && lenis) {
+                if (isOpen) lenis.stop();
+                else lenis.start();
+            }
+            if (!isOpen && restoreFocus) {
+                menuToggle.focus();
+            }
+        };
+
+        menuToggle.addEventListener('click', () => setOpen(!isOpen));
+        menuToggle.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setOpen(!isOpen);
+            }
+        });
+        backdrop.addEventListener('click', () => setOpen(false, true));
+        panel.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', () => setOpen(false));
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen) {
+                e.preventDefault();
+                setOpen(false, true);
+            }
+        });
+        desktopMql.addEventListener('change', (e) => {
+            syncToggleA11y();
+            if (e.matches && isOpen) setOpen(false);
+        });
+    }
 });

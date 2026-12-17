@@ -28,6 +28,11 @@
         /* Inherit gradient from about-body but ensure full height */
         .about-body {
             min-height: 100vh;
+            overflow-x: clip;
+        }
+
+        .ambient-bg {
+            overflow: hidden;
         }
 
         .contact-wrapper {
@@ -49,6 +54,7 @@
             flex-direction: column;
             justify-content: center;
             position: relative;
+            overflow: hidden;
         }
 
         .big-text-bg {
