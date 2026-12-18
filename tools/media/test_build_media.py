@@ -91,6 +91,22 @@ class TestBuildMedia(unittest.TestCase):
         cleaned = bm.clean("🚀 AI導入のコツ ✨ ― 現場 → 成果・改善")
         self.assertEqual(cleaned, "AI導入のコツ ― 現場 → 成果・改善")
 
+    def test_placeholder_image_memo_stripped_and_recorded(self):
+        bm.DROPPED_PLACEHOLDERS.clear()
+        md_lines = [
+            "## テスト",
+            "本文の前段です。",
+            "[画像：「社長の頭の中」フォルダのスクリーンショット]",
+            "[図解: システム構成図]",
+            "本文の後段です。",
+        ]
+        _, body_html, _, _ = bm.render(md_lines, DummyImages())
+        self.assertNotIn("スクリーンショット", body_html)
+        self.assertNotIn("システム構成図", body_html)
+        self.assertIn("本文の前段です。", body_html)
+        self.assertIn("本文の後段です。", body_html)
+        self.assertEqual(len(bm.DROPPED_PLACEHOLDERS), 2)
+
     def test_cli_rejects_draft_status(self):
         with tempfile.TemporaryDirectory() as td:
             md_path = Path(td) / "2026-12-18_draft.md"

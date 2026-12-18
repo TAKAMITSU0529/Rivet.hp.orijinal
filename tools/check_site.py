@@ -491,7 +491,15 @@ def main():
     elif args.pages:
         pages = [p.strip() for p in args.pages.split(",") if p.strip()]
     else:
-        default_pages = ["index.html", "contact.html", "about.html", "service-ai.html", "media-001.html"]
+        default_pages = [
+            "index.html",
+            "contact.html",
+            "about.html",
+            "service-ai.html",
+            "privacy.html",
+            "thanks.html",
+            "media-001.html",
+        ]
         # media-006.html 以降があれば最新記事も自動追加
         extra_media = sorted(
             p.name for p in root.glob("media-*.html")

@@ -32,7 +32,9 @@ VAULT_IMG_DIRS = [
 ]
 INTERNAL = re.compile(r"(^(元ネタ|生成|社内メモ|メモ|音声メモ|録音|下書き|tags?)\s*[：:]|/x-post)", re.I)  # 「ラベル：」で始まる行だけを社内メモとみなす
 BODY_INTERNAL = re.compile(r"(^(元ネタ|生成|社内メモ)\s*[：:]|/x-post)")  # 本文の途中の引用でも、これがあれば載せない
+PLACEHOLDER_IMG_LINE = re.compile(r"^\[(画像|図|図解|写真|スクショ|スクリーンショット)\s*[：:].+\]$")
 DROPPED = []
+DROPPED_PLACEHOLDERS = []
 TAGS_LINE = re.compile(r"^tags?:\s*(#\S+(\s+#\S+)*)\s*$", re.I)
 DRAFT_STATUS = re.compile(r"(下書き|draft|未公開|非公開)", re.I)
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
@@ -300,6 +302,10 @@ def render(body, images):
             continue
         if not s:
             flush_para(); flush_quote(); flush_table()  # 箇条の間の空行では箇条を切らない（次が地の文なら切れる）
+            continue
+        if PLACEHOLDER_IMG_LINE.fullmatch(s):
+            flush_all()
+            DROPPED_PLACEHOLDERS.append(s)
             continue
         if re.fullmatch(r"-{3,}|\*{3,}", s):
             flush_all()
@@ -573,6 +579,8 @@ def main():
         print(f"  {rel} ← {s}")
     for x in DROPPED:
         print(f"ℹ 社内メモとして載せなかった引用: {x}")
+    for x in DROPPED_PLACEHOLDERS:
+        print(f"⚠ 未差し替え画像メモを除外（本番前に要確認）: {x}")
     if imgs.ambiguous:
         sys.exit("⚠ 同じ名前の画像が複数あり、どれを使うか決められません。原稿と同じフォルダに画像を置くか --image-dir で場所を指定してください:\n  " + "\n  ".join(imgs.ambiguous))
     if imgs.missing:

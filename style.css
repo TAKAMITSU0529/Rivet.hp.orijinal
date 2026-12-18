@@ -4855,6 +4855,14 @@ body.page-home .intro { overflow-x: clip; }
     }
 }
 
+/* Media 記事ページ：暗いカバー画像上でもロゴ・ナビ・スマホメニューがくっきり読めるすりガラス帯 */
+body:has(.media-hero) .header {
+    background: rgba(251, 252, 249, 0.90);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(23, 44, 35, 0.08);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .menu-toggle .hamburger span,
     .mobile-nav-backdrop,

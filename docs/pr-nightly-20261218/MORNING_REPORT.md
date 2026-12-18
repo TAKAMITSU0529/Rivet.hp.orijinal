@@ -19,9 +19,9 @@
 
 ## 何が変わったか（3点）
 
-1. **スマホメニューの修復と `contact.html` 横はみ出し解消**：`.menu-toggle` 搭載ページ（`index.html`・`case-*`・`media-*`）で 44×44px の開閉メニュー（2本線→×変形・Escape閉鎖・フォーカス復帰・PC 1280px 中央配置不変）を実装し、`contact.html` 390px の横はみ出し +10px を 0px に修正しました（フォームの `data-demo` 送信仕様は不変）。
-2. **自動検証基盤と Media 入稿ツールの強化**：`tools/check_site.py`（共通 `qa_check.py` 差分判定＋Playwright 390/1280px 機械検査＋比較画像合成）を新設し、`tools/media/build_media.py` に `og:image` 絶対URL化（`--site-url`・既定 `https://rivet-link.com`）と2階層入れ子リスト対応＋単体テスト6件を追加しました。
-3. **ブログ第1号の非本番プレビュー生成**：`media-006.html`（「AI格差の正体は『性能』ではなく『渡す前』だった」）を生成し、`index.html` Media 欄先頭にカードを追加しました（既存の仮記事 `media-001〜005.html` は無削除、原本の未差し替え画像メモ行のみ生成HTMLから安全除外）。
+1. **全19ページのスマホメニュー対応と `contact.html` 横はみ出し解消**：`index.html`・`case-*`・`media-*` に加え `contact.html`・`privacy.html`・`thanks.html` へ 44×44px の開閉メニュー（2本線→×変形・Escape閉鎖・フォーカス復帰・PC 1280px 中央配置不変）を展開し（`about.html`・`service-ai.html` は既存 `<details class="mobile-menu">` 搭載済み）、`contact.html` 390px の横はみ出し +10px を 0px に修正しました（フォームの `data-demo` 送信仕様は不変）。
+2. **自動検証基盤と Media 入稿ツールの強化**：`tools/check_site.py`（共通 `qa_check.py` 差分判定＋Playwright 390/1280px 8ページ既定検査＋比較画像合成）を新設し、`tools/media/build_media.py` に `og:image` 絶対URL化（`--site-url`・既定 `https://rivet-link.com`）・2階層入れ子リスト対応・未差し替え画像メモ `[画像：...]` 自動除外ガード＋単体テスト7件を追加しました。
+3. **ブログ第1号のカバー画像付き仕上げ**：`images/media/006/01.webp`（1344×756・14.1KB）と記事ページのすりガラスヘッダーを追加し、冒頭・末尾の砕けた導入/結びを削除した上で `media-006.html`（`og:image` 絶対URL設定済み）と `index.html` Media 欄先頭カードを仕上げました（既存の仮記事 `media-001〜005.html` と Obsidian 原本は無改変）。
 
 ---
 
