@@ -28,6 +28,11 @@
         /* Inherit gradient from about-body but ensure full height */
         .about-body {
             min-height: 100vh;
+            overflow-x: clip;
+        }
+
+        .ambient-bg {
+            overflow: hidden;
         }
 
         .contact-wrapper {
@@ -49,6 +54,7 @@
             flex-direction: column;
             justify-content: center;
             position: relative;
+            overflow: hidden;
         }
 
         .big-text-bg {
@@ -348,6 +354,7 @@
             <a href="about.html" class="nav-link"><span>About Us</span></a>
             <a href="contact.html" class="nav-link active"><span>Contact</span></a>
         </nav>
+        <div class="menu-toggle"><div class="hamburger"><span></span><span></span></div></div>
     </header>
 
     <main class="contact-wrapper">

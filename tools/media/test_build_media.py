@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""tools/media/build_media.py 単体テスト（ITEM-03）"""
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+MEDIA_DIR = Path(__file__).resolve().parent
+ROOT_DIR = MEDIA_DIR.parents[1]
+sys.path.insert(0, str(MEDIA_DIR))
+import build_media as bm  # noqa: E402
+
+
+class DummyImages:
+    def __init__(self, mapping=None):
+        self.mapping = mapping or {}
+
+    def use(self, name):
+        return self.mapping.get(name)
+
+
+class TestBuildMedia(unittest.TestCase):
+    def test_og_image_absolute_default_and_custom(self):
+        tpl = (ROOT_DIR / "media-template.html").read_text(encoding="utf-8")
+        d = dict(
+            title="テスト記事",
+            tags=["AI活用"],
+            tag="AI活用",
+            date_dot="2026.12.18",
+            minutes=3,
+            lead="リード文",
+            body="<div class=\"media-section\"><p>本文</p></div>",
+            cover="images/media/006/01.webp",
+            excerpt="リード文",
+            source="2026-12-18_test.md",
+        )
+        out_default = bm.page_html(tpl, d)
+        self.assertIn(
+            '<meta property="og:image" content="https://rivet-link.com/images/media/006/01.webp">',
+            out_default,
+        )
+
+        d_custom = dict(d, site_url="https://rivet-ai-websaite.pages.dev/")
+        out_custom = bm.page_html(tpl, d_custom)
+        self.assertIn(
+            '<meta property="og:image" content="https://rivet-ai-websaite.pages.dev/images/media/006/01.webp">',
+            out_custom,
+        )
+
+        d_no_cover = dict(d, cover=None)
+        out_no_cover = bm.page_html(tpl, d_no_cover)
+        self.assertNotIn('property="og:image"', out_no_cover)
+
+    def test_nested_lists_ul_and_ol(self):
+        md_lines = [
+            "## 入れ子テスト",
+            "- 親項目1",
+            "  - 子項目1-a",
+            "  - 子項目1-b",
+            "- 親項目2",
+            "  1. 手順A",
+            "  2. 手順B",
+            "",
+            "1. 番号親1",
+            "   - 番号子a",
+            "2. 番号親2",
+        ]
+        _, body_html, _, _ = bm.render(md_lines, DummyImages())
+        self.assertIn(
+            "<ul><li>親項目1<ul><li>子項目1-a</li><li>子項目1-b</li></ul></li>"
+            "<li>親項目2<ol><li>手順A</li><li>手順B</li></ol></li></ul>",
+            body_html,
+        )
+        self.assertIn(
+            "<ol><li>番号親1<ul><li>番号子a</li></ul></li><li>番号親2</li></ol>",
+            body_html,
+        )
+
+    def test_single_level_list_with_blank_lines_preserved(self):
+        md_lines = [
+            "## 単層テスト",
+            "1. 項目一",
+            "",
+            "2. 項目二",
+        ]
+        _, body_html, _, _ = bm.render(md_lines, DummyImages())
+        self.assertIn("<ol><li>項目一</li><li>項目二</li></ol>", body_html)
+
+    def test_emoji_stripped_symbols_kept(self):
+        cleaned = bm.clean("🚀 AI導入のコツ ✨ ― 現場 → 成果・改善")
+        self.assertEqual(cleaned, "AI導入のコツ ― 現場 → 成果・改善")
+
+    def test_placeholder_image_memo_stripped_and_recorded(self):
+        bm.DROPPED_PLACEHOLDERS.clear()
+        md_lines = [
+            "## テスト",
+            "本文の前段です。",
+            "[画像：「社長の頭の中」フォルダのスクリーンショット]",
+            "[図解: システム構成図]",
+            "本文の後段です。",
+        ]
+        _, body_html, _, _ = bm.render(md_lines, DummyImages())
+        self.assertNotIn("スクリーンショット", body_html)
+        self.assertNotIn("システム構成図", body_html)
+        self.assertIn("本文の前段です。", body_html)
+        self.assertIn("本文の後段です。", body_html)
+        self.assertEqual(len(bm.DROPPED_PLACEHOLDERS), 2)
+
+    def test_cli_rejects_draft_status(self):
+        with tempfile.TemporaryDirectory() as td:
+            md_path = Path(td) / "2026-12-18_draft.md"
+            md_path.write_text(
+                "---\nstatus: 下書き\n---\n# テスト下書き\n\n## 見出し\n本文です。\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [sys.executable, str(MEDIA_DIR / "build_media.py"), str(md_path), "--dry-run"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("下書き", proc.stderr + proc.stdout)
+
+    def test_cli_dry_run_with_cover_and_nested_list(self):
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            img_path = td_path / "cover.png"
+            Image.new("RGB", (800, 450), (16, 185, 129)).save(img_path)
+            md_path = td_path / "2026-12-18_sample.md"
+            md_path.write_text(
+                "---\ntags: [AI活用]\n---\n# 表紙ありテスト記事\n\n"
+                "![表紙](cover.png)\n\n"
+                "リード文です。\n\n"
+                "## セクション\n- 親\n  - 子\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(MEDIA_DIR / "build_media.py"),
+                    str(md_path),
+                    "--site-url",
+                    "https://rivet-link.com",
+                    "--dry-run",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr + proc.stdout)
+            self.assertIn("表紙: images/media/", proc.stdout)
+            self.assertIn("--dry-run のため書き込みなし", proc.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

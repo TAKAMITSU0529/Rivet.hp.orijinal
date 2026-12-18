@@ -32,11 +32,14 @@ VAULT_IMG_DIRS = [
 ]
 INTERNAL = re.compile(r"(^(元ネタ|生成|社内メモ|メモ|音声メモ|録音|下書き|tags?)\s*[：:]|/x-post)", re.I)  # 「ラベル：」で始まる行だけを社内メモとみなす
 BODY_INTERNAL = re.compile(r"(^(元ネタ|生成|社内メモ)\s*[：:]|/x-post)")  # 本文の途中の引用でも、これがあれば載せない
+PLACEHOLDER_IMG_LINE = re.compile(r"^\[(画像|図|図解|写真|スクショ|スクリーンショット)\s*[：:].+\]$")
 DROPPED = []
+DROPPED_PLACEHOLDERS = []
 TAGS_LINE = re.compile(r"^tags?:\s*(#\S+(\s+#\S+)*)\s*$", re.I)
 DRAFT_STATUS = re.compile(r"(下書き|draft|未公開|非公開)", re.I)
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 CARD_MARK = "<!-- MEDIA:AUTO-CARDS (build_media.py が新しい記事をここに足す) -->"
+DEFAULT_SITE_URL = "https://rivet-link.com"
 # 絵文字（社長判定「絵文字はチープ」）。記号の ― ・ → などは残す
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\uFE0F\u200D\u20E3"
                    "⌚⌛⏩⏪⏫⏬⏰⏳◽◾☔☕♈♉♊♋♌♍♎♏♐♑♒♓♿⚓⚡⚪⚫⚽⚾⛄⛅⛎⛔⛪⛲⛳⛵⛺⛽✅✊✋✨❌❎❓❔❕❗➕➖➗➰➿⬛⬜⭐⭕]")
@@ -48,6 +51,16 @@ def esc(s):
 
 def clean(s):
     return re.sub(r"\s{2,}", " ", EMOJI.sub("", s)).strip()
+
+
+def resolve_og_image(cover, site_url=DEFAULT_SITE_URL):
+    """og:image 用の絶対URLを組み立てる（表紙が無ければ空文字）。"""
+    if not cover:
+        return ""
+    if re.match(r"^https?://", cover, re.I):
+        return cover
+    base = (site_url or DEFAULT_SITE_URL).rstrip("/")
+    return f"{base}/{cover.lstrip('/')}"
 
 
 def inline(s):
@@ -217,7 +230,18 @@ def render(body, images):
         if lst:
             tag, start, items = lst
             attr = f' start="{start}"' if tag == "ol" and start != 1 else ""
-            blocks.append(("list", f"<{tag}{attr}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>"))
+            rendered_items = []
+            for it in items:
+                sub_html = ""
+                for sub_tag, sub_start, sub_items in it["subs"]:
+                    sub_attr = f' start="{sub_start}"' if sub_tag == "ol" and sub_start != 1 else ""
+                    sub_html += (
+                        f"<{sub_tag}{sub_attr}>"
+                        + "".join(f"<li>{inline(x)}</li>" for x in sub_items)
+                        + f"</{sub_tag}>"
+                    )
+                rendered_items.append(f"<li>{inline(it['text'])}{sub_html}</li>")
+            blocks.append(("list", f"<{tag}{attr}>" + "".join(rendered_items) + f"</{tag}>"))
             lst = None
 
     def flush_quote():
@@ -279,6 +303,10 @@ def render(body, images):
         if not s:
             flush_para(); flush_quote(); flush_table()  # 箇条の間の空行では箇条を切らない（次が地の文なら切れる）
             continue
+        if PLACEHOLDER_IMG_LINE.fullmatch(s):
+            flush_all()
+            DROPPED_PLACEHOLDERS.append(s)
+            continue
         if re.fullmatch(r"-{3,}|\*{3,}", s):
             flush_all()
             blocks.append(("hr", '<hr class="media-hr">'))
@@ -304,11 +332,22 @@ def render(body, images):
         if mo or mu:
             flush_para(); flush_quote()
             tag = "ol" if mo else "ul"
+            item_start = int(mo.group(1)) if mo else 1
+            item_text = mo.group(2) if mo else mu.group(1)
+            expanded = raw.expandtabs(4)
+            indent = len(expanded) - len(expanded.lstrip(" "))
+            if indent >= 2 and lst and lst[2]:
+                parent = lst[2][-1]
+                if parent["subs"] and parent["subs"][-1][0] == tag:
+                    parent["subs"][-1][2].append(item_text)
+                else:
+                    parent["subs"].append((tag, item_start, [item_text]))
+                continue
             if lst and lst[0] != tag:
                 flush_list()
             if not lst:
-                lst = (tag, int(mo.group(1)) if mo else 1, [])
-            lst[2].append(mo.group(2) if mo else mu.group(1))
+                lst = (tag, item_start, [])
+            lst[2].append({"text": item_text, "subs": []})
             continue
         flush_list(); flush_quote()
         para.append(s)
@@ -396,13 +435,14 @@ def page_html(tpl, d):
     _, tail = rest.split("</main>", 1)
     head = re.sub(r"<!--.*?-->\s*", "", head, count=1, flags=re.S)  # テンプレの使い方コメントを除く
     head = head.replace("<!DOCTYPE html>", f"<!DOCTYPE html>\n<!-- media-source: {source_id(d['source'])} -->", 1)
+    og_img = d.get("og_image") or resolve_og_image(d.get("cover"), d.get("site_url", DEFAULT_SITE_URL))
     head = head.replace("<title>★記事タイトル★ | Media | Rivet</title>",
                         f"<title>{esc(d['title'])} | Media | Rivet</title>\n"
                         f"    <meta name=\"description\" content=\"{esc(d['excerpt'])}\">\n"
                         f"    <meta property=\"og:title\" content=\"{esc(d['title'])}\">\n"
                         f"    <meta property=\"og:description\" content=\"{esc(d['excerpt'])}\">\n"
                         f"    <meta property=\"og:type\" content=\"article\">"
-                        + (f"\n    <meta property=\"og:image\" content=\"{d['cover']}\">" if d['cover'] else ""))
+                        + (f"\n    <meta property=\"og:image\" content=\"{esc(og_img)}\">" if og_img else ""))
     hero_style = (f' style="background-image: url(\'{d["cover"]}\'); background-size: cover; background-position: center;"'
                   if d["cover"] else "")
     grad = ("linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.55) 100%)" if d["cover"]
@@ -492,6 +532,7 @@ def main():
     ap.add_argument("--tag")
     ap.add_argument("--date")
     ap.add_argument("--image-dir", action="append", default=[])
+    ap.add_argument("--site-url", default=DEFAULT_SITE_URL, help="og:image 絶対URLの基準サイトURL")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true", help="同じ原稿から作った記事が既にあっても作る")
     a = ap.parse_args()
@@ -528,8 +569,9 @@ def main():
         plain_lead = html.unescape(re.sub(r"<[^>]+>", "", "".join(paras[:4])).replace("\n", ""))
     excerpt = (plain_lead[:70] + "…") if len(plain_lead) > 70 else plain_lead
     d = dict(title=title, tags=tags, tag=a.tag or (tags[0] if tags else "AI活用"), date_dot=date.replace("-", "."),
-             minutes=max(1, round(chars / 500)), lead=lead, body=body_html, cover=cover, excerpt=excerpt,
-             source=md.name)
+             minutes=max(1, round(chars / 500)), lead=lead, body=body_html, cover=cover,
+             og_image=resolve_og_image(cover, a.site_url), site_url=a.site_url,
+             excerpt=excerpt, source=md.name)
 
     print(f"記事番号: {fname} / 題: {title} / 日付: {d['date_dot']} / タグ: {d['tag']} / 約{d['minutes']}分 / {chars}字")
     print(f"画像: {len(imgs.done)}枚 → {rel_dir}/  表紙: {cover or 'なし'}")
@@ -537,6 +579,8 @@ def main():
         print(f"  {rel} ← {s}")
     for x in DROPPED:
         print(f"ℹ 社内メモとして載せなかった引用: {x}")
+    for x in DROPPED_PLACEHOLDERS:
+        print(f"⚠ 未差し替え画像メモを除外（本番前に要確認）: {x}")
     if imgs.ambiguous:
         sys.exit("⚠ 同じ名前の画像が複数あり、どれを使うか決められません。原稿と同じフォルダに画像を置くか --image-dir で場所を指定してください:\n  " + "\n  ".join(imgs.ambiguous))
     if imgs.missing:
