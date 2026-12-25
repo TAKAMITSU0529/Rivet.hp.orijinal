@@ -4604,6 +4604,13 @@ body.page-home .intro { overflow-x: clip; }
    すべて .media-auto（自動生成記事の本文の箱）の中だけに効かせる。既存の手書き記事 media-001〜005 には影響させない */
 .media-auto .media-figure { margin: 2rem 0; }
 .media-auto .media-figure img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.media-auto .media-figure.is-tall img { max-width: 560px; margin-inline: auto; }  /* 縦長の図はPCで1画面に収める */
+.media-auto .media-section a { color: var(--accent-primary); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }  /* 本文のリンクを地の文と見分けられるように */
+.media-content.media-auto { min-width: 0; }  /* 横に長い表があっても、本文の箱を画面からはみ出させない */
+.media-hero:has(h1.is-phrased) { background-color: #0f2a20; background-repeat: no-repeat; background-position: center 84px !important; }  /* 表紙の絵の上側を、固定ヘッダーに隠さない */
+.media-hero:has(h1.is-phrased) .media-hero-gradient { background: linear-gradient(to right, rgba(6,24,17,.9) 0%, rgba(6,24,17,.84) 54%, rgba(6,24,17,.5) 68%, rgba(6,24,17,.12) 84%) !important; }  /* 題の後ろだけ暗くし、絵は右に見せる */
+.media-hero[style*="/007/"]:has(h1.is-phrased) { background-position: 220px 84px !important; }  /* 007は絵の文字が題に重なるので右へ寄せる */
+.media-hero h1.is-phrased span { display: inline-block; }  /* 題を語の途中で改行させない（title_break を書いた記事だけ） */
 .media-auto .media-figure figcaption { margin: .7rem 0 0; font-size: .85rem; line-height: 1.7; color: var(--text-secondary, #555); text-align: center; letter-spacing: .02em; }
 .media-auto .media-quote { margin: 1.5rem 0; padding: 1rem 1.4rem; background: rgba(16, 185, 129, .06); border-left: 3px solid var(--accent-primary); border-radius: 0 12px 12px 0; }
 .media-auto .media-quote p { margin: 0 0 .4rem; color: var(--text-color); }
@@ -4626,6 +4633,16 @@ body.page-home .intro { overflow-x: clip; }
     .media-auto .media-figure img { border-radius: 10px; }
     .media-auto .media-figure figcaption { text-align: left; }
     .media-auto .media-section h3 { font-size: 1.08rem; margin-top: 2.2rem; }
+    .media-hero:has(h1.is-phrased), .media-hero[style*="/007/"]:has(h1.is-phrased) { background-position: center 108px !important; }
+    .media-hero:has(h1.is-phrased) .media-hero-gradient { background: linear-gradient(to right, rgba(6,24,17,.7) 0, rgba(6,24,17,.6) 45%, transparent 62%), linear-gradient(to bottom, rgba(6,24,17,.15) 0, rgba(6,24,17,.25) 180px, rgba(6,24,17,.86) 245px) !important; }
+    .media-auto .media-table { font-size: .88rem; }
+    .media-auto .media-table th, .media-auto .media-table td { padding: .65rem .5rem; }
+    .media-auto .media-table th { white-space: normal; }
+    .media-auto .media-table th:first-child, .media-auto .media-table td:first-child { min-width: 6.5em; }
+}
+
+@media (max-width: 480px) {
+    .media-hero:has(h1.is-phrased), .media-hero[style*="/007/"]:has(h1.is-phrased) { background-size: auto 300px !important; background-position: -52px 108px !important; }  /* 絵を小さくして題とパンくずから離す */
 }
 
 /* ===== CASE STUDY：制作実績カードの依頼主の名前（2026-12-09） ===== */

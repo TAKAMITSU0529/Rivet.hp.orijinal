@@ -20,6 +20,9 @@
   - 画像の直後の「*斜体の一文*」は画像の説明（キャプション）になる
   - 日付はファイル名先頭の YYYY-MM-DD（無ければ設定欄の date/created、それも無ければ今日）
   - 設定欄に draft: true、または status に「下書き」「draft」「未公開」があれば作らずに止まる
+  - リンクは https:// のほか、電話 [0000-00-0000](tel:0000000000) と、同じサイトの記事 [題](media-007.html) も使える
+  - 設定欄の title_break に「/」区切りで題を書くと、題の改行が語の途中で切れなくなる（つなげると題と同じになること）
+  - --tel を付けると、記事横の相談ボタンが電話になる（付けなければ今までどおり contact.html）
 """
 import argparse, datetime, hashlib, html, re, sys
 from pathlib import Path
@@ -80,6 +83,8 @@ def inline(s):
     def keep_link(html_a):
         links.append(html_a)
         return f"\x01{len(links) - 1}\x01"
+    s = re.sub(r"\[([^\]]+)\]\((tel:[0-9+\-]+|media-\d{3}\.html)\)",  # 電話と、同じサイトの記事（別タブにしない）
+               lambda m: keep_link(f'<a href="{m.group(2)}">{m.group(1)}</a>'), s)
     s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
                lambda m: keep_link(f'<a href="{m.group(2)}" target="_blank" rel="noopener">{m.group(1)}</a>'), s)
     s = re.sub(r"\[\[([^\]|]+)\|([^\]]+)\]\]", r"\2", s)   # [[ノート|表示名]] → 表示名
@@ -98,10 +103,30 @@ def inline(s):
     return s
 
 
+def title_html(title, title_break=""):
+    """題を語のまとまりごとに <span> で包み、途中で改行されないようにする。区切りの指定が無ければ題のまま。"""
+    if not title_break:
+        return esc(title)
+    parts = [clean(x) for x in title_break.strip().strip("'\"").split("/") if x.strip()]
+    if "".join(parts) != title:
+        sys.exit(f"title_break をつなげた文が題と違います。\n  題: {title}\n  区切り: {''.join(parts)}")
+    return "".join(f"<span>{esc(x)}</span>" for x in parts)
+
+
+def cta_html(tel=""):
+    """記事横の相談ボタン。tel があれば電話、無ければお問い合わせページ。"""
+    if tel:
+        return ('<p>15分で、今の流れと<br>止まっている所を伺います。<br>準備は不要です。</p>\n'
+                f'                            <a href="tel:{re.sub(r"[^0-9+]", "", tel)}" class="media-cta-btn">電話 {esc(tel)}</a>')
+    return ('<p>自社の業務にAIを入れるなら、<br>どこから始めるかを一緒に考えます。</p>\n'
+            '                            <a href="contact.html" class="media-cta-btn">無料相談する →</a>')
+
+
 class Images:
     def __init__(self, src_dirs, out_dir, rel_dir, dry):
         self.src_dirs, self.out_dir, self.rel_dir, self.dry = src_dirs, out_dir, rel_dir, dry
         self.done, self.missing, self.sources, self.ambiguous = {}, [], {}, []
+        self.tall = set()  # 縦長の図（PCで大きくなりすぎないよう幅を抑える）
 
     def find(self, name):
         name = unquote(name.split("|")[0].strip())
@@ -137,6 +162,8 @@ class Images:
             if im.width > 1600:
                 im = im.resize((1600, round(im.height * 1600 / im.width)))
             im.save(self.out_dir / out_name, "WEBP", quality=82, method=6)
+            if im.height > im.width:
+                self.tall.add(f"{self.rel_dir}/{out_name}")
         rel = f"{self.rel_dir}/{out_name}"
         self.done[name] = rel
         self.sources[rel] = src
@@ -372,7 +399,8 @@ def render(body, images):
                     out_blocks.append(("p", f"<em>{cap}</em>"))
             else:
                 fc = f"<figcaption>{cap}</figcaption>" if cap else ""
-                out_blocks.append(("fig", f'<figure class="media-figure"><img src="{rel}" alt="{esc(alt) or (cap or "")}" loading="lazy" decoding="async">{fc}</figure>'))
+                tall = " is-tall" if rel in getattr(images, "tall", ()) else ""
+                out_blocks.append(("fig", f'<figure class="media-figure{tall}"><img src="{rel}" alt="{esc(alt) or (cap or "")}" loading="lazy" decoding="async">{fc}</figure>'))
             k += 1
             continue
         out_blocks.append((kind, h))
@@ -461,7 +489,7 @@ def page_html(tpl, d):
                     {esc(d['tag'])}
                 </nav>
                 <span class="media-hero-tag">{esc(d['tag'])}</span>
-                <h1>{esc(d['title'])}</h1>
+                <h1{' class="is-phrased"' if d.get('title_break') else ''}>{title_html(d['title'], d.get('title_break', ''))}</h1>
                 <div class="media-hero-meta">
                     <span>{d['date_dot']}</span>
                     <span class="dot">|</span>
@@ -494,8 +522,7 @@ def page_html(tpl, d):
                         </div>
                         {tag_card}
                         <div class="media-cta-card">
-                            <p>自社の業務にAIを入れるなら、<br>どこから始めるかを一緒に考えます。</p>
-                            <a href="contact.html" class="media-cta-btn">無料相談する →</a>
+                            {cta_html(d.get('tel', ''))}
                         </div>
                     </aside>
                 </div>
@@ -533,6 +560,7 @@ def main():
     ap.add_argument("--date")
     ap.add_argument("--image-dir", action="append", default=[])
     ap.add_argument("--site-url", default=DEFAULT_SITE_URL, help="og:image 絶対URLの基準サイトURL")
+    ap.add_argument("--tel", default="", help="記事横の相談ボタンを電話にする（例 0562-00-0000）")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true", help="同じ原稿から作った記事が既にあっても作る")
     a = ap.parse_args()
@@ -571,7 +599,7 @@ def main():
     d = dict(title=title, tags=tags, tag=a.tag or (tags[0] if tags else "AI活用"), date_dot=date.replace("-", "."),
              minutes=max(1, round(chars / 500)), lead=lead, body=body_html, cover=cover,
              og_image=resolve_og_image(cover, a.site_url), site_url=a.site_url,
-             excerpt=excerpt, source=md.name)
+             excerpt=excerpt, source=md.name, title_break=meta.get("title_break", ""), tel=a.tel)
 
     print(f"記事番号: {fname} / 題: {title} / 日付: {d['date_dot']} / タグ: {d['tag']} / 約{d['minutes']}分 / {chars}字")
     print(f"画像: {len(imgs.done)}枚 → {rel_dir}/  表紙: {cover or 'なし'}")
