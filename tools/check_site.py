@@ -5,7 +5,7 @@ tools/check_site.py — Rivet公式サイト 夜間自律稼働向け 自動検�
 機能:
   1. Creative_Studio 共通 qa_check.py の実行＋土台ベースライン（既知 FAIL 26件・docs/pr-*）との差分判定
   2. 全HTMLの meta description / og:image（相対 vs 絶対URL）棚卸し
-  3. Python Playwright による実ブラウザ機械検査（390x844 / 1280x720）
+  3. Python Playwright による実ブラウザ機械検査（320x568 / 360x640 / 390x844 / 1280x720）
      - 自社配信(127.0.0.1)の HTTP 4xx/5xx・JS pageerror・console error と外部リソース(Google Fonts/Unsplash等)の分離
      - 横はみ出し(scrollWidth <= innerWidth + 1)とはみ出し要素の特定
      - スマホメニュー(.menu-toggle)の実寸(>=44x44)・クリック開閉・Escape閉鎖＆フォーカス復帰の自動テスト
@@ -170,7 +170,7 @@ def run_browser_checks(root: Path, pages: list[str], out_dir: Path, shot_menu: b
 
     out_dir.mkdir(parents=True, exist_ok=True)
     httpd, port = serve_dir(root)
-    viewports = [(390, 844), (1280, 720)]
+    viewports = [(320, 568), (360, 640), (390, 844), (1280, 720)]
     results = []
 
     try:
@@ -553,7 +553,7 @@ def main():
         Path(args.json_out).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print("=" * 64)
-    print(f" Rivet 自動検証レポート ({len(pages)}ページ × 390px/1280px)")
+    print(f" Rivet 自動検証レポート ({len(pages)}ページ × 320px/360px/390px/1280px)")
     print("=" * 64)
     print(
         f" qa_check.py 差分判定: 新規FAIL {len(qa_res.get('new_fails', []))}件"

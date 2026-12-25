@@ -47,6 +47,10 @@
             font-size: 0.85rem;
             color: var(--text-muted);
         }
+        /* 幅の狭いスマホ：1語の「Privacy」が画面幅を超えるのを防ぐ */
+        @media (max-width: 359px) {
+            .page-title { font-size: 4.5rem; }
+        }
     </style>
 </head>
 
