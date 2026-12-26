@@ -1,5 +1,9 @@
+// 外部配信の GSAP / ScrollTrigger / Lenis が読めなくても、本文とメニューは使えるようにする
+const hasGsap = typeof gsap !== 'undefined';
+const hasScrollTrigger = hasGsap && typeof ScrollTrigger !== 'undefined';
+
 // Use native scrolling and static decorative backgrounds on touch devices.
-const lightweightMotion = window.matchMedia('(max-width: 900px), (pointer: coarse), (prefers-reduced-motion: reduce)').matches;
+const lightweightMotion = !hasGsap || window.matchMedia('(max-width: 900px), (pointer: coarse), (prefers-reduced-motion: reduce)').matches;
 
 if (lightweightMotion) {
     document.querySelector('.loader')?.remove();
@@ -7,7 +11,7 @@ if (lightweightMotion) {
 }
 
 // Initialize Lenis for smooth scrolling
-const lenis = lightweightMotion ? null : new Lenis({
+const lenis = (lightweightMotion || typeof Lenis === 'undefined') ? null : new Lenis({
     duration: 1.2,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     direction: 'vertical',
@@ -26,7 +30,7 @@ function raf(time) {
 if (lenis) requestAnimationFrame(raf);
 
 // GSAP Setup
-gsap.registerPlugin(ScrollTrigger);
+if (hasScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
 // Custom Cursor
 const cursorDot = document.querySelector('.cursor-dot');
@@ -420,7 +424,7 @@ function animateCanvas(step) {
 }
 
 // Scroll Animations
-const splitTypes = document.querySelectorAll('.split-text');
+const splitTypes = hasScrollTrigger ? document.querySelectorAll('.split-text') : [];
 
 splitTypes.forEach((char, i) => {
     // Simple fade up for text blocks
@@ -439,7 +443,7 @@ splitTypes.forEach((char, i) => {
 });
 
 // Section Titles & Headers Animation
-const sectionHeaders = document.querySelectorAll('.section-header');
+const sectionHeaders = hasScrollTrigger ? document.querySelectorAll('.section-header') : [];
 sectionHeaders.forEach(header => {
     gsap.from(header.children, {
         scrollTrigger: {
@@ -455,7 +459,7 @@ sectionHeaders.forEach(header => {
 });
 
 // Service Cards Animation
-gsap.utils.toArray('.service-card').forEach((card, i) => {
+(hasScrollTrigger ? gsap.utils.toArray('.service-card') : []).forEach((card, i) => {
     gsap.from(card, {
         scrollTrigger: {
             trigger: card,
@@ -470,7 +474,7 @@ gsap.utils.toArray('.service-card').forEach((card, i) => {
 });
 
 // Work Cards Animation
-gsap.utils.toArray('.work-card').forEach((card, i) => {
+(hasScrollTrigger ? gsap.utils.toArray('.work-card') : []).forEach((card, i) => {
     gsap.from(card, {
         scrollTrigger: {
             trigger: card,
@@ -516,7 +520,7 @@ if (blogTrack && !lightweightMotion) {
 }
 
 // About Content Animation
-gsap.from('.about-content > *', {
+if (hasScrollTrigger) gsap.from('.about-content > *', {
     scrollTrigger: {
         trigger: '.about-content',
         start: 'top 80%',
@@ -542,7 +546,7 @@ cards.forEach(card => {
 });
 
 // Magnetic Buttons
-const magneticBtns = document.querySelectorAll('.magnetic');
+const magneticBtns = hasGsap ? document.querySelectorAll('.magnetic') : [];
 magneticBtns.forEach(btn => {
     btn.addEventListener('mousemove', (e) => {
         const rect = btn.getBoundingClientRect();
@@ -568,7 +572,7 @@ magneticBtns.forEach(btn => {
 });
 
 // Parallax for About Image
-gsap.to('.visual-box', {
+if (hasScrollTrigger) gsap.to('.visual-box', {
     scrollTrigger: {
         trigger: '.about',
         start: 'top bottom',
@@ -756,7 +760,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 // Refresh ScrollTrigger to recalculate positions
-                if (typeof ScrollTrigger !== 'undefined') {
+                if (hasScrollTrigger) {
                     setTimeout(() => ScrollTrigger.refresh(), 100);
                 }
             });
