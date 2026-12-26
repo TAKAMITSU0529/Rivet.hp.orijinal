@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """tools/media/build_media.py 単体テスト（ITEM-03）"""
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 MEDIA_DIR = Path(__file__).resolve().parent
 ROOT_DIR = MEDIA_DIR.parents[1]
@@ -178,6 +180,78 @@ class TestBuildMedia(unittest.TestCase):
         self.assertEqual(cover, "x/01.webp")
         self.assertIn('<figure class="media-figure is-tall"><img src="x/02.webp"', body)
         self.assertIn('<figure class="media-figure"><img src="x/03.webp"', body)
+
+    def run_dry(self, front):
+        """設定欄の文字列から仮の原稿を作り、--dry-run で動かした結果を返す。"""
+        with tempfile.TemporaryDirectory() as td:
+            md_path = Path(td) / "2026-12-26_front-matter-sample.md"
+            md_path.write_text(front + "# 見本の題\n\n本文です。\n", encoding="utf-8")
+            return subprocess.run(
+                [sys.executable, str(MEDIA_DIR / "build_media.py"), str(md_path), "--dry-run"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+    def assert_rejected_as_draft(self, front):
+        proc = self.run_dry(front)
+        self.assertNotEqual(proc.returncode, 0, msg=proc.stderr + proc.stdout)
+        self.assertIn("設定欄が下書きです", proc.stderr + proc.stdout)
+
+    def test_cli_rejects_draft_status_list(self):
+        for items in (["下書き"], ["draft"], ["未公開"], ["非公開"], ["AI活用", "下書き"]):
+            with self.subTest(items=items):
+                front = "---\nstatus:\n" + "".join(f"  - {x}\n" for x in items) + "---\n"
+                self.assert_rejected_as_draft(front)
+
+    def test_cli_rejects_quoted_draft_true(self):
+        for value in ("true", '"true"', "'true'"):
+            with self.subTest(value=value):
+                self.assert_rejected_as_draft(f"---\ndraft: {value}\n---\n")
+
+    def test_cli_accepts_non_draft(self):
+        fronts = (
+            "",
+            "---\ndraft: false\n---\n",
+            '---\ndraft: "false"\n---\n',
+            "---\nstatus:\n  - 公開\n---\n",
+        )
+        for front in fronts:
+            with self.subTest(front=front):
+                proc = self.run_dry(front)
+                self.assertEqual(proc.returncode, 0, msg=proc.stderr + proc.stdout)
+                self.assertIn("--dry-run のため書き込みなし", proc.stdout)
+
+    def test_parse_tags_list_unchanged(self):
+        _, tags, _, meta = bm.parse(
+            '---\ntags:\n  - AI活用\n  - "業務改善"\nstatus:\n  - 公開\n---\n# 見本の題\n\n本文です。\n'
+        )
+        self.assertEqual(tags, ["AI活用", "業務改善"])
+        self.assertEqual(meta["status"], "公開")
+
+    def test_draft_writes_nothing(self):
+        def snapshot(root):
+            return {
+                str(p.relative_to(root)): p.read_bytes() if p.is_file() else None
+                for p in root.rglob("*")
+            }
+
+        for front in ("status:\n  - 下書き\n", 'draft: "true"\n'):
+            with self.subTest(front=front), \
+                    tempfile.TemporaryDirectory() as root_td, tempfile.TemporaryDirectory() as src_td:
+                # 判定が壊れても本物のサイトに書かないよう、書き出し先を一時フォルダに替える
+                root = Path(root_td)
+                for name in ("media-template.html", "index.html"):
+                    shutil.copyfile(ROOT_DIR / name, root / name)
+                md_path = Path(src_td) / "2026-12-26_front-matter-sample.md"
+                md_path.write_text(f"---\n{front}---\n# 見本の題\n\n本文です。\n", encoding="utf-8")
+                before = snapshot(root)
+                with mock.patch.object(bm, "ROOT", root), \
+                        mock.patch.object(sys, "argv", ["build_media.py", str(md_path)]):
+                    with self.assertRaises(SystemExit) as cm:
+                        bm.main()
+                self.assertIn("設定欄が下書きです", str(cm.exception.code))
+                self.assertEqual(snapshot(root), before)
 
 
 if __name__ == "__main__":
