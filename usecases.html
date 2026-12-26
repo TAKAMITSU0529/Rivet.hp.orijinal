@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>業種・仕事別のAI活用事例 | Rivet</title>
+<meta name="description" content="店舗の日報、車検台帳、問い合わせ対応など、Rivetの支援事例・自社運用モデル・導入イメージを業種とサービスから探せます。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rivet-ai.css?v=20261006-ai-4"><script src="rivet-ai.js?v=20261006-ai-4" defer></script>
+<link rel="stylesheet" href="usecases.css">
+<script src="usecases.js" defer></script>
+</head><body><div class="ai-atmosphere" aria-hidden="true"></div><canvas id="ai-network" aria-hidden="true"></canvas><a class="skip-link" href="#main">本文へ移動</a>
+    <header class="site-header">
+        <a class="brand" href="index.html" aria-label="Rivet ホーム"><img src="images/logo.png" alt="Rivet" width="150" height="60"></a>
+        <nav class="desktop-nav" aria-label="メインナビゲーション">
+            <a href="service-ai.html">Service</a><a href="index.html#work">Work</a><a href="index.html#media">Media</a><a href="about.html">About Us</a><a class="nav-contact" href="contact.html">Contact <span aria-hidden="true">↗</span></a>
+        </nav>
+        <details class="mobile-menu">
+            <summary aria-label="メニュー"><span>Menu</span><span class="menu-symbol" aria-hidden="true"></span></summary>
+            <nav aria-label="モバイルナビゲーション">
+                <a href="service-ai.html">Service <span>事業紹介</span></a><a href="index.html#work">Work <span>制作・開発事例</span></a><a href="index.html#media">Media <span>メディア</span></a><a href="about.html">About Us <span>私たちについて</span></a><a href="contact.html">Contact <span>お問い合わせ ↗</span></a>
+            </nav>
+        </details>
+    </header>
+<main id="main" class="wrap rv-catalog">
+<p class="eyebrow">USE CASES</p>
+<h1>仕事から探す、AIの使い方。</h1>
+<p>気になる事例を開くと、これまでの手間と、導入後の仕事の流れを比べられます。</p>
+<div class="rv-filters">
+<div role="group" aria-label="サービス"><strong>サービス</strong><div><button type="button" data-axis="service" data-value="all" aria-pressed="true">すべて</button>
+<button type="button" data-axis="service" data-value="tools" aria-pressed="false">01 社内システム・ツール開発</button>
+<button type="button" data-axis="service" data-value="agents" aria-pressed="false">02 AI社員・エージェント導入</button>
+<button type="button" data-axis="service" data-value="learning" aria-pressed="false">03 実務AI研修・顧問</button>
+</div></div>
+<div role="group" aria-label="業種"><strong>業種</strong><div><button type="button" data-axis="industry" data-value="all" aria-pressed="true">すべて</button>
+<button type="button" data-axis="industry" data-value="build" aria-pressed="false">建設・リフォーム</button>
+<button type="button" data-axis="industry" data-value="food" aria-pressed="false">飲食・複数店舗</button>
+<button type="button" data-axis="industry" data-value="auto" aria-pressed="false">自動車販売・整備</button>
+<button type="button" data-axis="industry" data-value="power" aria-pressed="false">電気・設備工事</button>
+<button type="button" data-axis="industry" data-value="common" aria-pressed="false">全業種</button>
+</div></div>
+<label class="rv-search">悩み・仕事で探す<input id="case-query" type="search" placeholder="例　日報、見積、返信"></label>
+<div class="rv-result"><span aria-live="polite"><b id="result-count">12</b>件の事例</span><button type="button" id="reset-filters">絞り込みを解除</button></div></div>
+<p id="empty-results" hidden>この組み合わせに該当する事例はありません。条件を変えてお試しください。</p><section class="rv-group" data-group="tools"><div class="rv-heading"><span>01</span><div><h2>社内システム・ツール開発</h2><p>転記を減らし、現場と本部をつなぐ。</p></div></div><div class="rv-list">
+<article id="stores" data-industries="food">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t0">Rivet支援事例</span>飲食・複数店舗</div><strong><span class="rv-break">閉店後の日報を、</span>スマホから本部へ</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>店ごとに表が分かれ、本部は会議のたびに資料を集め直していました。</dd>
+ <dt>導入した仕組み</dt><dd>店長がスマホで日報を送信。店舗別の売上・原価も一緒に管理します。</dd>
+ <dt>After<span>これから</span></dt><dd>本部は各店にファイルを頼まず、日報と売上を見比べられます。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+<article id="cars" data-industries="auto">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t0">Rivet支援事例</span>自動車販売・整備</div><strong><span class="rv-break">次の車検はいつ？</span>台帳をめくらず確認</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>車検の案内を出すたび、紙の台帳から対象の車と連絡先を探していました。</dd>
+ <dt>導入した仕組み</dt><dd>車検時期を顧客情報とひも付け、必要な記録を同じ画面で探せるようにしました。</dd>
+ <dt>After<span>これから</span></dt><dd>電話を受けた担当者が、その場で次の車検時期を確かめられます。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+<article id="site" data-industries="build power">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t2">導入イメージ</span>建設・電気工事</div><strong><span class="rv-break">現場写真と日報から、</span>見積の下書きへ</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>現場から戻ると、同じ材料名を見積書と経理の表に二度入力していませんか。</dd>
+ <dt>導入した仕組み</dt><dd>写真と作業記録を工事ごとにまとめ、材料費や作業時間をそれぞれの書式に振り分けます。</dd>
+ <dt>After<span>これから</span></dt><dd>事務所では元の記録と下書きを見比べ、数量や単価を直してから提出できます。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+<article id="missing" data-industries="food">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t0">Rivet支援事例</span>飲食・複数店舗</div><strong>まだ日報が届いていない店だけ確認</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>各店の報告を開き、店舗一覧と突き合わせていました。</dd>
+ <dt>導入した仕組み</dt><dd>締め切り後、提出済みと未提出の店舗を分け、店長のグループに自動で知らせます。</dd>
+ <dt>After<span>これから</span></dt><dd>本部は未提出の店舗に絞って確認できます。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+</div><aside class="rv-refs">
+<h3>参考　中小企業での導入効果の目安<span>（他社公開事例より）</span></h3>
+<p>※他社の公開事例です（株式会社Rivetの導入実績ではありません）。数字は各社の公開情報にもとづきます。</p>
+<div><div><span>請求書の転記・支払処理</span><strong>約1週間 → 約1日</strong><p>作業時間を約8割短縮</p><a href="https://business.ntt-west.co.jp/jirei/052.html">出典　NTT西日本 ↗</a></div>
+<div><span>飲食店の毎日の発注</span><strong>15分 → 2分</strong><p>月末報告書は3時間から40分へ。<br>同大会の結果発表では<a href="https://prtimes.jp/main/html/rd/p/000000202.000115435.html">約50分</a>と記載。</p><a href="https://prtimes.jp/main/html/rd/p/000000193.000115435.html">出典　全国大会の開催案内 ↗</a></div>
+<div><span>IT専任部門のない工務店グループ</span><strong>年間2,247時間削減</strong><p><a href="https://prtimes.jp/main/html/rd/p/000000063.000052244.html">広報企画部は年間1,368時間削減</a>と別途報告。</p><a href="https://prtimes.jp/main/html/rd/p/000000074.000052244.html">出典　工務店グループの発表 ↗</a></div>
+</div></aside></section>
+<section class="rv-group" data-group="agents"><div class="rv-heading"><span>02</span><div><h2>AI社員・エージェント導入</h2><p>毎日の確認と下書きを、AIに任せる。</p></div></div><div class="rv-list">
+<article id="inbox" data-industries="common food auto">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t1">自社運用モデル</span>店舗・事務所</div><strong><span class="rv-break">接客中に届いたLINE、</span>返信案まで用意</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>お客様から連絡が入るたび、作業を止めて過去のやり取りを探していました。</dd>
+ <dt>導入した仕組み</dt><dd>AIが届いた相談と関連する記録を読み、返信案と確認したい点をまとめます。</dd>
+ <dt>After<span>これから</span></dt><dd>担当者は予約日や条件を確認し、必要なところを直してから送れます。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+<article id="morning" data-industries="food build power">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t1">自社運用モデル</span>複数店舗・複数案件</div><strong><span class="rv-break">朝の一覧で、</span>承認待ちがわかる</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>担当者に進み具合を聞いて回るまで、どこで仕事が止まっているか見えませんでした。</dd>
+ <dt>導入した仕組み</dt><dd>AIが台帳の状態とメモを読み、誰の確認が必要か、何を決めれば進むかを整理します。</dd>
+ <dt>After<span>これから</span></dt><dd>管理者は朝の一覧から、自分の返事で進む仕事を先に片付けられます。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+<article id="decision" data-industries="common">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t1">自社運用モデル</span>経営・少人数組織</div><strong><span class="rv-break">社長が決める前に、</span>AIが案と理由を整理</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>同じような相談を受けるたび、以前どう決めたのか探していませんか。</dd>
+ <dt>導入した仕組み</dt><dd>社内の判断基準をAI役員に共有。相談ごとに推奨案と理由、注意点をまとめます。</dd>
+ <dt>After<span>これから</span></dt><dd>社長は今回だけ違う条件に集中して決められます。判断の記録は週ごとに見直します。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+<article id="meeting" data-industries="common build power">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t2">導入イメージ</span>打ち合わせ・全業種</div><strong>打ち合わせの宿題を、担当者ごとに整理</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>打ち合わせ後、議事録を読み直して各担当に頼むことを書き出していませんか。</dd>
+ <dt>導入した仕組み</dt><dd>会議の記録をAIに渡すと、担当者・期限・作業を表にし、決まっていない項目は空欄にします。</dd>
+ <dt>After<span>これから</span></dt><dd>幹事は抜けを確かめ、参加者に確認してから分担表を共有できます。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+</div><aside class="rv-refs">
+<h3>参考　中小企業での導入効果の目安<span>（他社公開事例より）</span></h3>
+<p>※他社の公開事例です（株式会社Rivetの導入実績ではありません）。数字は各社の公開情報にもとづきます。</p>
+<div><div><span>自動車用品店の電話応答率</span><strong>50% → 90%超</strong><p>アプリからの予約は約4倍に。</p><a href="https://ivry.jp/case/i-a/">出典　IVRy ↗</a></div>
+<div><span>飲食店のAI電話受付</span><strong>月546件の着信</strong><p>AIが一次対応。電話対応の手間は店舗の体感で3〜5割減。</p><a href="https://prtimes.jp/main/html/rd/p/000000127.000040797.html">出典　ロカオプ ↗</a></div>
+<div><span>Instagram投稿文の作成</span><strong>30分 → 5分</strong><p>LINEの開封率は約1.5倍に。</p><a href="https://www.mhlw.go.jp/content/001753099.pdf#page=13">出典　厚生労働省の事例集（PDF） ↗</a></div>
+</div></aside></section>
+<section class="rv-group" data-group="learning"><div class="rv-heading"><span>03</span><div><h2>実務AI研修・顧問</h2><p>いつもの仕事で、AIの使い方を学ぶ。</p></div></div><div class="rv-list">
+<article id="guide" data-industries="food">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t0">Rivet支援事例</span>飲食・複数店舗</div><strong><span class="rv-break">毎回悩むAIへの頼み方を、</span>部署別の指示集に</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>AIを開いても、どの情報をどんな順番で伝えればいいか迷います。</dd>
+ <dt>導入した仕組み</dt><dd>普段の仕事を部署別に整理し、目的や出力の形まで書いた指示文を活用資料にまとめました。</dd>
+ <dt>After<span>これから</span></dt><dd>担当者は近い例を選び、自分の仕事に必要な情報を入れて試せます。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+<article id="safe" data-industries="build power">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t2">導入イメージ</span>建設・設備工事</div><strong><span class="rv-break">現場でAIに渡していい</span>情報から学ぶ</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>お客様の名前や住所が写った写真を、そのままAIに渡してよいか迷っていませんか。</dd>
+ <dt>導入した仕組み</dt><dd>説明会で社内ルールと利用環境を確認。架空の日報で入力から回答の見直しまで練習します。</dd>
+ <dt>After<span>これから</span></dt><dd>担当者は手順書を見て、入力を避ける情報や、迷ったときの相談先を確認できます。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+<article id="start" data-industries="common auto">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t2">導入イメージ</span>全業種</div><strong><span class="rv-break">何から始める？</span>まずは毎週の手間をひとつ</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>研修を受けても、翌日からどの仕事に使えばいいのかわからないことがあります。</dd>
+ <dt>導入した仕組み</dt><dd>例えば毎週の報告書づくりを選び、これまでの手順とAIを使った手順を両方試します。</dd>
+ <dt>After<span>これから</span></dt><dd>作業にかかった時間や直した箇所を比べて、続けるか、やり方を変えるかを決められます。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+<article id="invoice" data-industries="common auto">
+ <details><summary><div class="rv-meta"><span class="rv-type rv-t2">導入イメージ</span>経理・全業種</div><strong>請求書の照合を、自社の書式で練習</strong></summary>
+ <dl><dt>Before<span>これまで</span></dt><dd>請求書の項目を一行ずつ台帳と見比べる作業に追われていませんか。</dd>
+ <dt>導入した仕組み</dt><dd>見本の請求書と台帳で、AIに日付や数量の違いを抜き出してもらい、原本に戻って確認する練習をします。</dd>
+ <dt>After<span>これから</span></dt><dd>担当者は照合用の指示文と確認手順を持ち帰れます。支払いの判断は人が行います。</dd></dl>
+ <a class="rv-consult" href="contact.html">この業務について相談する ↗</a></details>
+</article>
+</div><aside class="rv-refs">
+<h3>参考　中小企業での導入効果の目安<span>（他社公開事例より）</span></h3>
+<p>※他社の公開事例です（株式会社Rivetの導入実績ではありません）。数字は各社の公開情報にもとづきます。</p>
+<div><div><span>全社でAIを使うために</span><strong>週1回の勉強会</strong><p>部署ごとに実践例を持ち寄り、困りごとを一緒に解決。日常の業務にAIを取り入れました。</p><a href="https://prtimes.jp/main/html/rd/p/000000063.000052244.html">出典　工務店グループの発表 ↗</a></div>
+<div><span>飲食部門で使う業務アプリ</span><strong>現場の担当者が自作</strong><p>プログラミング未経験の担当者が生成AIと対話し、店舗の発注などに使う仕組みを作りました。</p><a href="https://weva.jp/cases/makifoods-tasuki-ordering/">出典　飲食店の取材記事 ↗</a></div>
+</div></aside></section>
+<div class="rv-contact"><h2>まず、ひとつの「手間」を聞かせてください。</h2>
+<a class="button" href="contact.html">お問い合わせへ ↗</a><a href="tel:0562513167">電話で相談　0562-51-3167</a></div></main>
+<footer class="site-footer wrap"><div class="footer-top"><a class="brand" href="index.html" aria-label="Rivet ホーム"><img src="images/logo.png" alt="Rivet" width="150" height="60" loading="lazy"></a><p>中小企業のAI導入・業務効率化パートナー</p><a class="back-top" href="#main">ページ上部へ <span aria-hidden="true">↑</span></a></div><div class="footer-bottom"><p>© 2026 Rivet. All Rights Reserved.</p><nav aria-label="フッターナビゲーション"><a href="index.html">Home</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy Policy</a></nav></div></footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 156">
+ <defs>
+  <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#0c3a2b" opacity=".19"/></pattern>
+  <linearGradient id="light" x2="1" y2="1"><stop stop-color="white" stop-opacity=".26"/><stop offset="1" stop-color="#44974a" stop-opacity=".12"/></linearGradient>
+ </defs>
+ <path fill="#d8eee3" d="M0 0H360V156H0Z"/><path fill="url(#light)" d="M0 0H360V156H0Z"/>
+ <path fill="url(#dots)" d="M0 0H360V156H0Z"/>
+ <circle cx="74" cy="78" r="47" fill="#d8eee3" stroke="#44974a" stroke-opacity=".5"/>
+ <path d="M8 31V60H56V31M4 25L10 9H54L60 25Q54 39 46 25Q39 39 32 25Q25 39 18 25Q10 39 4 25ZM17 58V40H29V58M38 41H48V49H38Z" transform="translate(45 49) scale(.9)" stroke="#0c3a2b" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+ <path stroke="#0c3a2b" stroke-width="2" d="M129 78h25m-6-6 6 6-6 6" fill="none"/>
+ <rect x="179" y="26" width="153" height="97" rx="10" fill="#44974a" opacity=".38" transform="rotate(6 255 75)"/>
+ <rect x="166" y="31" width="165" height="96" rx="10" fill="#0c3a2b" opacity=".10"/>
+ <rect x="166" y="28" width="165" height="96" rx="10" fill="white"/>
+ <g fill="#0c3a2b" font-family="Noto Sans JP,Hiragino Sans,sans-serif">
+  <text x="181" y="58" font-size="16" font-weight="700">営業日報</text>
+  <path d="M182 72h132" stroke="#d9e7df"/>
+  <circle cx="190" cy="96" r="9" fill="#0c3a2b"/><path d="M186 96l3 3 5-6" stroke="white" stroke-width="2" fill="none"/>
+  <text x="205" y="101" font-size="13">本部に届きました</text>
+ </g>
+</svg>
