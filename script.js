@@ -501,7 +501,7 @@ if (blogTrack && !lightweightMotion) {
 
     // Auto-scroll animation (Flowing to the right: -50% -> 0%)
     // If you want it to flow left, change to: 0% -> -50%
-    gsap.fromTo(blogTrack, {
+    const blogScroll = gsap.fromTo(blogTrack, {
         xPercent: -50
     }, {
         xPercent: 0,
@@ -512,10 +512,10 @@ if (blogTrack && !lightweightMotion) {
 
     // Pause on hover
     blogTrack.addEventListener('mouseenter', () => {
-        gsap.to(blogTrack, { timeScale: 0, duration: 0.5 });
+        gsap.to(blogScroll, { timeScale: 0, duration: 0.5 });
     });
     blogTrack.addEventListener('mouseleave', () => {
-        gsap.to(blogTrack, { timeScale: 1, duration: 0.5 });
+        gsap.to(blogScroll, { timeScale: 1, duration: 0.5 });
     });
 }
 
