@@ -157,6 +157,30 @@ class TestBuildMedia(unittest.TestCase):
             self.assertIn("表紙: images/media/", proc.stdout)
             self.assertIn("--dry-run のため書き込みなし", proc.stdout)
 
+    def test_links_tel_and_same_site(self):
+        self.assertEqual(bm.inline("[0000-00-0000](tel:0000000000)"), '<a href="tel:0000000000">0000-00-0000</a>')
+        self.assertEqual(bm.inline("[次の記事](media-008.html)"), '<a href="media-008.html">次の記事</a>')
+        self.assertIn('target="_blank"', bm.inline("[外部](https://example.com/a)"))
+        self.assertNotIn("<a ", bm.inline("[悪い例](javascript:alert)"))
+
+    def test_title_break(self):
+        self.assertEqual(bm.title_html("題<A>です"), "題&lt;A&gt;です")
+        self.assertEqual(bm.title_html("AIの題", "AIの/題"), "<span>AIの</span><span>題</span>")
+        with self.assertRaises(SystemExit):
+            bm.title_html("AIの題", "AIの/別の題")
+
+    def test_cta_default_and_tel(self):
+        self.assertIn('href="contact.html"', bm.cta_html())
+        self.assertIn('href="tel:0000000000"', bm.cta_html("0000-00-0000"))
+
+    def test_tall_figure_class(self):
+        imgs = DummyImages({"c.png": "x/01.webp", "f.png": "x/02.webp", "w.png": "x/03.webp"})
+        imgs.tall = {"x/02.webp"}
+        _, body, cover, _ = bm.render(["![表紙](c.png)", "", "## 見出し", "", "![縦](f.png)", "", "![横](w.png)"], imgs)
+        self.assertEqual(cover, "x/01.webp")
+        self.assertIn('<figure class="media-figure is-tall"><img src="x/02.webp"', body)
+        self.assertIn('<figure class="media-figure"><img src="x/03.webp"', body)
+
     def run_dry(self, front):
         """設定欄の文字列から仮の原稿を作り、--dry-run で動かした結果を返す。"""
         with tempfile.TemporaryDirectory() as td:
