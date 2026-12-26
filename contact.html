@@ -323,6 +323,25 @@
                 justify-content: center;
             }
         }
+
+        /* 幅の狭いスマホ：送信ボタンの最小幅＋左右の余白が画面幅を超えて列が広がるのを防ぐ */
+        @media (max-width: 389px) {
+            .contact-info-side,
+            .contact-form-side {
+                padding-left: 1.25rem;
+                padding-right: 1.25rem;
+            }
+
+            .form-card {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+
+            /* 電話番号に押されて丸いアイコンがつぶれるのを防ぐ */
+            .phone-icon {
+                flex-shrink: 0;
+            }
+        }
     </style>
 </head>
 
