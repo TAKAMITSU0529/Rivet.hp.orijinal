@@ -14,14 +14,31 @@ INDEX_URL = (Path(__file__).resolve().parents[1] / "index.html").as_uri()
 PC = {"width": 1280, "height": 800}
 MOBILE = {"width": 390, "height": 844}
 
-# timeline().to は最終状態をすぐ反映する。registerPlugin / from / to は呼び出しを記録する。
+# timeline().to は最終状態をすぐ反映する。registerPlugin / from / fromTo / to は呼び出しを記録する。
+# fromTo は速さ (timeScale) だけを持つ動きを返し、to はその速さの変更だけをすぐ反映する。
 FAKE_GSAP = """
-window.gsapCalls = { registerPlugin: 0, from: [], to: [] };
+window.gsapCalls = { registerPlugin: 0, from: [], fromTo: [], to: [] };
 window.gsap = {
     registerPlugin() { gsapCalls.registerPlugin += 1; },
     from(target, vars) { gsapCalls.from.push(Boolean(vars.scrollTrigger)); },
-    fromTo() {},
-    to(target, vars) { gsapCalls.to.push(Boolean(vars.scrollTrigger)); },
+    fromTo(target) {
+        let speed = 1;
+        const tween = {
+            timeScale(value) {
+                if (value === undefined) return speed;
+                speed = value;
+                return tween;
+            },
+        };
+        gsapCalls.fromTo.push({ target, tween });
+        return tween;
+    },
+    to(target, vars) {
+        gsapCalls.to.push(Boolean(vars.scrollTrigger));
+        if ('timeScale' in vars && target && typeof target.timeScale === 'function') {
+            target.timeScale(vars.timeScale);
+        }
+    },
     utils: { toArray: (selector) => Array.from(document.querySelectorAll(selector)) },
     timeline() {
         const tl = {
@@ -151,6 +168,23 @@ class TestLibraryFallback(unittest.TestCase):
             self.assertFalse(
                 page.evaluate("document.body.classList.contains('lightweight-mode')")
             )
+            self.assertEqual(errors, [])
+        finally:
+            page.close()
+
+    def test_pc_pauses_blog_cards_on_hover(self):
+        page, errors = self.open_index(PC, tuple(LIBRARIES))
+        try:
+            speed_after = (
+                "(type) => {"
+                " const track = document.querySelector('.blog-track');"
+                " if (type) track.dispatchEvent(new MouseEvent(type));"
+                " return gsapCalls.fromTo.find((call) => call.target === track)"
+                ".tween.timeScale(); }"
+            )
+            self.assertEqual(page.evaluate(speed_after, None), 1)
+            self.assertEqual(page.evaluate(speed_after, "mouseenter"), 0)
+            self.assertEqual(page.evaluate(speed_after, "mouseleave"), 1)
             self.assertEqual(errors, [])
         finally:
             page.close()
