@@ -23,6 +23,13 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+    <style>
+        /* 1文ずつ折り返しをそろえ、「す。」だけの行を作らない */
+        .thanks-text { max-width: 560px; }
+        .thanks-text span { display: block; text-wrap: balance; word-break: auto-phrase; }
+    </style>
+    <!-- JSが動かない時も本文を見せる（style.css は main を透明で始める） -->
+    <noscript><style>main{opacity:1}body{cursor:auto}</style></noscript>
 </head>
 
 <body class="about-body">
@@ -63,9 +70,11 @@
                         <span class="block-reveal">Thank</span><br>
                         <span class="block-reveal highlight">You.</span>
                     </h1>
-                    <p class="hero-description">
-                        お問い合わせありがとうございます。<br>
-                        内容を確認のうえ、2営業日以内に担当よりご連絡いたします。
+                    <p class="hero-description thanks-text">
+                        <span>お問い合わせありがとうございます。</span>
+                        <span>内容を確認のうえ、2営業日以内に担当よりご連絡いたします。</span>
+                        <span>自動の確認メールはお送りしていません。</span>
+                        <span>2営業日を過ぎても連絡がない場合は、お手数ですがお電話（<a href="tel:0562513167" style="text-decoration: underline; white-space: nowrap;">0562-51-3167</a>）でお知らせください。</span>
                     </p>
                     <div style="margin-top: 40px;">
                         <a href="index.html" class="btn btn-large magnetic">

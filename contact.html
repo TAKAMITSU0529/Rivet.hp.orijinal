@@ -291,6 +291,123 @@
             margin-top: 1rem;
         }
 
+        /* 押した位置に残る丸いカーソルが、「送信中…」などの文字をぼかさないようにする */
+        body:hover .cursor-outline.hovered {
+            backdrop-filter: none;
+        }
+
+        /* 送信の状態とエラー（表示の切り替えは script.js） */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .form-error {
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            font-weight: 500;
+            color: #b42318;
+        }
+
+        .form-group [aria-invalid="true"] {
+            border-bottom-color: #b42318;
+            box-shadow: 0 1px 0 #b42318;
+        }
+
+        [aria-invalid="true"]~.focus-line {
+            display: none;
+        }
+
+        .form-privacy {
+            font-size: 0.875rem;
+            line-height: 1.8;
+            color: #4b5563;
+        }
+
+        .form-privacy a {
+            color: #047857;
+            text-decoration: underline;
+        }
+
+        .form-status {
+            margin-top: 1.5rem;
+            padding: 1rem 1.25rem;
+            border-left: 3px solid #b42318;
+            background: #fef3f2;
+            color: #1a1a1a;
+            font-size: 1rem;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+            scroll-margin: 120px 0;
+            outline: none;
+        }
+
+        .form-status,
+        .form-error,
+        .form-privacy {
+            text-wrap: pretty;
+            word-break: auto-phrase;
+        }
+
+        .form-status[hidden],
+        .form-error[hidden] {
+            display: none;
+        }
+
+        .form-status strong {
+            display: block;
+            font-weight: 700;
+            color: #b42318;
+            text-wrap: balance;
+            word-break: auto-phrase;
+        }
+
+        .form-status a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #047857;
+            text-decoration: underline;
+            white-space: nowrap;
+        }
+
+        .submit-btn:focus-visible {
+            outline: none;
+        }
+
+        .submit-btn:focus-visible .btn {
+            outline: 3px solid #047857;
+            outline-offset: 4px;
+        }
+
+        .submit-btn .btn-text,
+        .submit-btn .btn-icon {
+            white-space: nowrap;
+        }
+
+        .submit-btn[aria-disabled="true"] .btn {
+            background: #4b5563;
+            box-shadow: none;
+            transform: none !important;
+        }
+
+        .submit-btn[aria-disabled="true"] .btn-fill {
+            opacity: 0;
+        }
+
+        .submit-btn[aria-disabled="true"] .btn-icon {
+            display: none;
+        }
+
         /* Responsive */
         @media (max-width: 1024px) {
             .contact-wrapper {
@@ -324,6 +441,29 @@
             }
         }
 
+        @media (max-width: 480px) {
+            /* 電話番号を1行に収める */
+            .phone-link {
+                gap: 1rem;
+                font-size: 2rem;
+                white-space: nowrap;
+            }
+
+            .form-card {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+
+            .form-status {
+                padding: 1rem;
+            }
+
+            .submit-btn .btn {
+                padding-left: 1.25rem;
+                padding-right: 1.25rem;
+            }
+        }
+
         /* 幅の狭いスマホ：送信ボタンの最小幅＋左右の余白が画面幅を超えて列が広がるのを防ぐ */
         @media (max-width: 389px) {
             .contact-info-side,
@@ -332,17 +472,14 @@
                 padding-right: 1.25rem;
             }
 
-            .form-card {
-                padding-left: 1.5rem;
-                padding-right: 1.5rem;
-            }
-
             /* 電話番号に押されて丸いアイコンがつぶれるのを防ぐ */
             .phone-icon {
                 flex-shrink: 0;
             }
         }
     </style>
+    <!-- JSが動かない時も本文を見せる（style.css は main を透明で始める） -->
+    <noscript><style>main{opacity:1}body{cursor:auto}</style></noscript>
 </head>
 
 <body class="about-body">
@@ -405,42 +542,43 @@
 
         <!-- Right Side -->
         <div class="contact-form-side">
-            <!-- 公開時: action を送信先サービス(Netlify Forms等)のURLに差し替え、
-                 data-demo 属性を削除する。data-demo がある間は送信せず
-                 thanks.html へ遷移するだけ(ローカル確認用)。詳細はdocs/README参照 -->
-            <form class="form-card js-contact-form" action="thanks.html" method="POST" data-demo data-thanks="thanks.html">
+            <!-- 送信先は自社サーバーの受付（tools/contact-relay/）。受付が成功と返した時だけ thanks.html へ進む -->
+            <form class="form-card js-contact-form" action="https://rivet-link.com/forms/contact.php" method="POST" data-thanks="thanks.html">
                 <!-- Tech Corners -->
                 <div class="tech-corner tl"></div>
                 <div class="tech-corner tr"></div>
                 <div class="tech-corner bl"></div>
                 <div class="tech-corner br"></div>
 
-                <!-- ハニーポット: 削除禁止(スパム対策)。視覚外に配置 -->
+                <!-- 見えない欄: 削除禁止(スパム対策)。自動入力で埋まることもあるので、値があっても止めずに送り、受付が件名に印を付ける -->
                 <div style="position:absolute; left:-9999px;" aria-hidden="true">
                     <label>この欄は入力しないでください<input type="text" name="company_url" tabindex="-1" autocomplete="off"></label>
                 </div>
 
                 <div class="form-group">
                     <label for="name" class="form-label">Name</label>
-                    <input type="text" id="name" name="name" class="form-input" placeholder="お名前" required>
+                    <input type="text" id="name" name="name" aria-describedby="name-error" class="form-input" placeholder="お名前" required>
                     <div class="focus-line"></div>
+                    <p class="form-error" id="name-error" hidden></p>
                 </div>
 
                 <div class="form-group">
                     <label for="company" class="form-label">Company</label>
-                    <input type="text" id="company" name="company" class="form-input" placeholder="貴社名">
+                    <input type="text" id="company" name="company" aria-describedby="company-error" class="form-input" placeholder="貴社名（任意）">
                     <div class="focus-line"></div>
+                    <p class="form-error" id="company-error" hidden></p>
                 </div>
 
                 <div class="form-group">
                     <label for="email" class="form-label">Email</label>
-                    <input type="email" id="email" name="email" class="form-input" placeholder="メールアドレス" required>
+                    <input type="email" id="email" name="email" aria-describedby="email-error" class="form-input" placeholder="メールアドレス" required>
                     <div class="focus-line"></div>
+                    <p class="form-error" id="email-error" hidden></p>
                 </div>
 
                 <div class="form-group">
                     <label for="category" class="form-label">Subject</label>
-                    <select id="category" name="category" class="form-select" required>
+                    <select id="category" name="category" aria-describedby="category-error" class="form-select" required>
                         <option value="" disabled selected>お問い合わせ種別</option>
                         <option value="ai-training">法人向けAI研修について</option>
                         <option value="ai-consulting">AI導入支援について</option>
@@ -450,14 +588,20 @@
                         <option value="other">その他</option>
                     </select>
                     <div class="focus-line"></div>
+                    <p class="form-error" id="category-error" hidden></p>
                 </div>
 
                 <div class="form-group">
                     <label for="message" class="form-label">Message</label>
-                    <textarea id="message" name="message" class="form-textarea" placeholder="お問い合わせ内容" rows="3"
+                    <textarea id="message" name="message" aria-describedby="message-error" class="form-textarea" placeholder="お問い合わせ内容" rows="3"
                         required></textarea>
                     <div class="focus-line"></div>
+                    <p class="form-error" id="message-error" hidden></p>
                 </div>
+
+                <p class="form-privacy">ご入力いただいた内容は、<a href="privacy.html">プライバシーポリシー</a>に沿って、お問い合わせへの回答とご連絡などに利用します。</p>
+                <p class="sr-only" role="status" aria-live="polite" data-form-live></p>
+                <div class="form-status" tabindex="-1" data-form-status hidden></div>
 
                 <button type="submit" class="submit-btn">
                     <div class="btn btn-large magnetic" style="width:100%;">
