@@ -167,12 +167,12 @@ def parse(md_text):
             key = k.strip().lower()
             if v.strip():
                 meta[key] = v.strip()
-            elif key == "tags":  # tags:\n  - a\n  - b
+            elif key in ("tags", "status"):  # tags:\n  - a\n  - b（status も同じ形で読む）
                 vals = []
                 while j + 1 < len(lines) and lines[j + 1].strip().startswith("- "):
                     j += 1
                     vals.append(lines[j].strip()[2:])
-                meta["tags"] = " ".join(vals)
+                meta[key] = " ".join(vals)
             j += 1
         i = j + 1
         for x in re.split(r"[\s,]+", meta.get("tags", "").strip("[]")):
@@ -548,7 +548,7 @@ def main():
     title, tags, body, meta = parse(md.read_text(encoding="utf-8"))
     if not title:
         sys.exit("「# タイトル」の行がありません。原稿の最初（設定欄・tags 行の後）に題を書いてください。")
-    if meta.get("draft", "").lower() == "true" or DRAFT_STATUS.search(meta.get("status", "")):
+    if meta.get("draft", "").strip("'\" ").lower() == "true" or DRAFT_STATUS.search(meta.get("status", "")):
         sys.exit(f"設定欄が下書きです（draft: {meta.get('draft', '-')} / status: {meta.get('status', '-')}）。載せるなら外してください。")
     dup = already_built(md.name)
     if dup and not a.force:
