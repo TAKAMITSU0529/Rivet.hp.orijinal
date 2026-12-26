@@ -291,6 +291,39 @@
             margin-top: 1rem;
         }
 
+        /* 項目名・エラー・送信中の見せ方 */
+        .form-label { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; text-transform: none; letter-spacing: 0.02em; }
+        .form-label-ja { font-size: 0.9375rem; line-height: 1.5; font-weight: 700; color: var(--text-color); }
+        .form-label-en { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+        .form-mark { margin-left: auto; padding: 0 0.5rem; border: 1px solid #8a938e; border-radius: 3px; font-size: 0.75rem; line-height: 1.6; font-weight: 500; letter-spacing: 0; color: #59615d; }
+        .form-mark.is-required { border-color: #047857; background: #047857; color: #fff; }
+        .form-field { position: relative; }
+        .form-input, .form-select, .form-textarea { display: block; border-bottom-color: #868e8a; }
+        .form-select { appearance: none; -webkit-appearance: none; padding-right: 2rem; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231a1a1a' stroke-width='1.5'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 0.5rem center; }
+        .form-select:invalid { color: #757575; }
+        .form-select option { color: #1a1a1a; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { outline: 2px solid transparent; border-bottom-color: #047857; background-color: rgba(16, 185, 129, 0.08); }
+        .focus-line { height: 3px; background: #047857; box-shadow: none; }
+        .form-group:focus-within .form-label-ja { color: #047857; }
+        .form-error { margin-top: 0.5rem; font-size: 0.875rem; line-height: 1.6; font-weight: 500; color: #b42318; }
+        .form-error[hidden], .form-alert[hidden] { display: none; }
+        .form-group [aria-invalid="true"] { border-bottom-color: #b42318; box-shadow: inset 0 -1px 0 #b42318; background-color: rgba(180, 35, 24, 0.04); }
+        .form-group [aria-invalid="true"]:focus { background-color: rgba(180, 35, 24, 0.04); }
+        .form-privacy { margin-bottom: 1.5rem; font-size: 0.875rem; line-height: 1.8; color: #59615d; }
+        .form-privacy a { color: #047857; text-decoration: underline; text-underline-offset: 3px; }
+        .form-alert { margin-bottom: 1rem; padding: 1rem; border: 1px solid #b42318; border-radius: 6px; background: #fef3f2; font-size: 0.9375rem; line-height: 1.7; color: #1a1a1a; }
+        .form-alert strong { display: block; color: #b42318; }
+        .form-alert a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #047857; text-decoration: underline; text-underline-offset: 3px; }
+        .submit-btn { margin-top: 0; font-family: inherit; border-radius: 100px; }
+        .submit-btn .btn { gap: 0.75rem; }
+        .submit-btn .btn-text { white-space: nowrap; }
+        .submit-btn[aria-disabled="true"] { cursor: default; }
+        .submit-btn[aria-disabled="true"] .btn { background: #064e3b; box-shadow: none; pointer-events: none; }
+        .submit-btn[aria-disabled="true"] .btn-icon { display: none; }
+        .submit-btn:focus-visible, .form-privacy a:focus-visible, .form-alert a:focus-visible { outline: 3px solid #047857; outline-offset: 4px; }
+        .form-group :is(input, select, textarea) { scroll-margin-top: 160px; }
+        @media (max-width: 600px) { .form-card { padding: 3rem 1.5rem; } }
+
         /* Responsive */
         @media (max-width: 1024px) {
             .contact-wrapper {
@@ -386,10 +419,8 @@
 
         <!-- Right Side -->
         <div class="contact-form-side">
-            <!-- 公開時: action を送信先サービス(Netlify Forms等)のURLに差し替え、
-                 data-demo 属性を削除する。data-demo がある間は送信せず
-                 thanks.html へ遷移するだけ(ローカル確認用)。詳細はdocs/README参照 -->
-            <form class="form-card js-contact-form" action="thanks.html" method="POST" data-demo data-thanks="thanks.html">
+            <!-- 送り先は tools/contact-worker（Cloudflareの受付 → info@rivet-link.com）。手順は同じ場所の README.md -->
+            <form class="form-card js-contact-form" action="https://rivet-contact.rivet-link.workers.dev/" method="POST" data-thanks="thanks.html">
                 <!-- Tech Corners -->
                 <div class="tech-corner tl"></div>
                 <div class="tech-corner tr"></div>
@@ -402,47 +433,65 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="name" class="form-label">Name</label>
-                    <input type="text" id="name" name="name" class="form-input" placeholder="お名前" required>
-                    <div class="focus-line"></div>
+                    <label for="name" class="form-label"><span class="form-label-ja">お名前</span><span class="form-label-en" aria-hidden="true">Name</span><span class="form-mark is-required">必須</span></label>
+                    <div class="form-field">
+                        <input type="text" id="name" name="name" class="form-input" placeholder="例：山田 太郎" autocomplete="name" required>
+                        <div class="focus-line"></div>
+                    </div>
+                    <p class="form-error" id="name-error" hidden></p>
                 </div>
 
                 <div class="form-group">
-                    <label for="company" class="form-label">Company</label>
-                    <input type="text" id="company" name="company" class="form-input" placeholder="貴社名">
-                    <div class="focus-line"></div>
+                    <label for="company" class="form-label"><span class="form-label-ja">会社名</span><span class="form-label-en" aria-hidden="true">Company</span><span class="form-mark">任意</span></label>
+                    <div class="form-field">
+                        <input type="text" id="company" name="company" class="form-input" placeholder="例：株式会社サンプル" autocomplete="organization">
+                        <div class="focus-line"></div>
+                    </div>
+                    <p class="form-error" id="company-error" hidden></p>
                 </div>
 
                 <div class="form-group">
-                    <label for="email" class="form-label">Email</label>
-                    <input type="email" id="email" name="email" class="form-input" placeholder="メールアドレス" required>
-                    <div class="focus-line"></div>
+                    <label for="email" class="form-label"><span class="form-label-ja">メールアドレス</span><span class="form-label-en" aria-hidden="true">Email</span><span class="form-mark is-required">必須</span></label>
+                    <div class="form-field">
+                        <input type="email" id="email" name="email" class="form-input" placeholder="例：name@example.co.jp" autocomplete="email" required>
+                        <div class="focus-line"></div>
+                    </div>
+                    <p class="form-error" id="email-error" hidden></p>
                 </div>
 
                 <div class="form-group">
-                    <label for="category" class="form-label">Subject</label>
-                    <select id="category" name="category" class="form-select" required>
-                        <option value="" disabled selected>お問い合わせ種別</option>
-                        <option value="ai-training">法人向けAI研修について</option>
-                        <option value="ai-consulting">AI導入支援について</option>
-                        <option value="development">システム・ツール開発について</option>
-                        <option value="web-creative">Web制作・クリエイティブについて</option>
-                        <option value="recruit">採用について</option>
-                        <option value="other">その他</option>
-                    </select>
-                    <div class="focus-line"></div>
+                    <label for="category" class="form-label"><span class="form-label-ja">お問い合わせ種別</span><span class="form-label-en" aria-hidden="true">Subject</span><span class="form-mark is-required">必須</span></label>
+                    <div class="form-field">
+                        <select id="category" name="category" class="form-select" required>
+                            <option value="" disabled selected>選択してください</option>
+                            <option value="ai-training">法人向けAI研修について</option>
+                            <option value="ai-consulting">AI導入支援について</option>
+                            <option value="development">システム・ツール開発について</option>
+                            <option value="web-creative">Web制作・クリエイティブについて</option>
+                            <option value="recruit">採用について</option>
+                            <option value="other">その他</option>
+                        </select>
+                        <div class="focus-line"></div>
+                    </div>
+                    <p class="form-error" id="category-error" hidden></p>
                 </div>
 
                 <div class="form-group">
-                    <label for="message" class="form-label">Message</label>
-                    <textarea id="message" name="message" class="form-textarea" placeholder="お問い合わせ内容" rows="3"
-                        required></textarea>
-                    <div class="focus-line"></div>
+                    <label for="message" class="form-label"><span class="form-label-ja">お問い合わせ内容</span><span class="form-label-en" aria-hidden="true">Message</span><span class="form-mark is-required">必須</span></label>
+                    <div class="form-field">
+                        <textarea id="message" name="message" class="form-textarea" placeholder="ご相談の内容をご記入ください" rows="3" required></textarea>
+                        <div class="focus-line"></div>
+                    </div>
+                    <p class="form-error" id="message-error" hidden></p>
                 </div>
+
+                <p class="form-privacy">ご入力いただいた個人情報は、<a href="privacy.html" target="_blank" rel="noopener">個人情報保護方針（別タブで開きます）</a>に沿って取り扱います。</p>
+
+                <div class="form-alert" role="alert" hidden></div>
 
                 <button type="submit" class="submit-btn">
                     <div class="btn btn-large magnetic" style="width:100%;">
-                        <span class="btn-text">SEND MESSAGE</span>
+                        <span class="btn-text">送信する</span>
                         <div class="btn-icon">→</div>
                         <div class="btn-fill"></div>
                     </div>
@@ -475,6 +524,7 @@
         </div>
     </footer>
 
+    <script src="contact-form.js"></script>
     <script src="script.js"></script>
     <!-- ネットワーク背景アニメーションは script.js が #network-canvas を検出して共通で動かす(旧: このページ専用の重複コードは削除) -->
 </body>

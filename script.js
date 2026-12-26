@@ -814,27 +814,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ── Contact Form: ハニーポット判定 + デモモード送信 ──
-    // 公開時、送信先(action)をフォームサービスに接続したら data-demo 属性を削除する
-    const contactForm = document.querySelector('.js-contact-form');
-    if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
-            const hp = contactForm.querySelector('input[name="company_url"]');
-            if (hp && hp.value) {
-                // ハニーポットに入力があれば送信を静かに中断(bot対策)
-                e.preventDefault();
-                return;
-            }
-            const btn = contactForm.querySelector('.submit-btn');
-            if (btn) btn.setAttribute('disabled', 'true');
-
-            if (contactForm.hasAttribute('data-demo')) {
-                e.preventDefault();
-                window.location.href = contactForm.getAttribute('data-thanks') || 'thanks.html';
-            }
-        });
-    }
-
     // ── Mobile Navigation Drawer (.menu-toggle 搭載ページ共通：index / case-* / media-*・Designer設計 2026-12-18) ──
     const menuToggle = document.querySelector('.menu-toggle');
     const desktopNav = document.querySelector('.desktop-nav');

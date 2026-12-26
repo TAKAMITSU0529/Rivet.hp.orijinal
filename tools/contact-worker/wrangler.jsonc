@@ -1,0 +1,13 @@
+{
+  // 手順は README.md。公開の前に、社長の承認と宛先の確認が要る。
+  "name": "rivet-contact",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  // 受付を止めるときは "false" にして公開し直す
+  "vars": { "CONTACT_MAIL_ENABLED": "true" },
+  "send_email": [{ "name": "CONTACT_EMAIL", "destination_address": "info@rivet-link.com" }],
+  "ratelimits": [{ "name": "CONTACT_RATE_LIMITER", "namespace_id": "2026122601", "simple": { "limit": 3, "period": 60 } }]
+}
