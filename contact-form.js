@@ -27,7 +27,9 @@
     let sending = false;
 
     const valueOf = (key) => {
-        const value = form.elements[key].value.replace(/\r\n?/g, '\n').trim();
+        // 表計算などから貼り付けたときの見えない文字で受付に断られないよう、受付と同じ形にそろえる
+        const raw = form.elements[key].value.replace(/\r\n?|[\u000b\u000c\u2028\u2029]/g, '\n').replace(/[\u0000-\u0008\u000e-\u001f\u007f]/g, '');
+        const value = (key === 'message' ? raw : raw.replace(/[\t\n]+/g, ' ')).trim();
         return key === 'email' ? value.normalize('NFKC') : value;
     };
     const check = (key) => {
@@ -65,7 +67,8 @@
             if (form.elements[key].hasAttribute('aria-invalid')) check(key);
         }));
     });
-    window.addEventListener('pageshow', () => setSending(false));
+    // 「戻る」で戻ったときだけ解除する（最初の読み込み完了でも起きるため、送信中に解除しない）
+    window.addEventListener('pageshow', (event) => { if (event.persisted) setSending(false); });
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -90,6 +93,6 @@
         } catch (error) { /* 通信の失敗。下で案内する */ }
         finally { clearTimeout(timer); }
         setSending(false);
-        showAlert(status);
+        showAlert([403, 405, 415].includes(status) ? 422 : status);
     });
 })();

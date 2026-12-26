@@ -30,7 +30,7 @@ const MESSAGES = {
 const oneLine = (value, max, required) => {
   if (value === undefined || value === null) value = '';
   if (typeof value !== 'string') throw new Error('invalid');
-  const text = value.trim();
+  const text = value.replace(/\t+/g, ' ').trim();
   if ((required && !text) || text.length > max || /[\u0000-\u001f\u007f\u2028\u2029]/u.test(text)) throw new Error('invalid');
   return text;
 };
@@ -44,7 +44,7 @@ export function prepareEmail(data) {
   if (typeof data.category !== 'string' || !Object.hasOwn(CATEGORIES, data.category)) throw new Error('invalid');
   const category = CATEGORIES[data.category];
   if (typeof data.message !== 'string') throw new Error('invalid');
-  const message = data.message.replace(/\r\n?/g, '\n').trim();
+  const message = data.message.replace(/\r\n?|[\u000b\u000c\u2028\u2029]/g, '\n').trim();
   if (!message || message.length > 5000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(message)) throw new Error('invalid');
   return {
     to: RECIPIENT,

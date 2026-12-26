@@ -26,6 +26,10 @@ test('通知メールは日本語で、宛先は固定、返信先はお客様',
 test('全角で打ったメールアドレスは半角にそろえる', () => {
   assert.equal(prepareEmail({ ...form, email: 'ｔｅｓｔ＠example.com' }).replyTo, 'test@example.com');
 });
+test('貼り付けで混ざるタブや縦タブは直して受ける', () => {
+  const mail = prepareEmail({ ...form, name: '確認\t太郎', message: '1行目\u000b2行目' });
+  assert.match(mail.subject, /確認 太郎様/); assert.match(mail.text, /1行目\n2行目/);
+});
 test('成功を返したときは必ず1通ある（JSON・通常送信）', async () => {
   let { sent, env } = setup();
   let res = await handleContact(post(), env);
