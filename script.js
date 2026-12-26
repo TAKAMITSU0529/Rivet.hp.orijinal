@@ -818,26 +818,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ── Contact Form: ハニーポット判定 + デモモード送信 ──
-    // 公開時、送信先(action)をフォームサービスに接続したら data-demo 属性を削除する
+    // ── Contact Form: 受付（tools/contact-relay/contact.php）へ送り、成功と返った時だけ完了ページへ進む ──
     const contactForm = document.querySelector('.js-contact-form');
-    if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
-            const hp = contactForm.querySelector('input[name="company_url"]');
-            if (hp && hp.value) {
-                // ハニーポットに入力があれば送信を静かに中断(bot対策)
-                e.preventDefault();
-                return;
-            }
-            const btn = contactForm.querySelector('.submit-btn');
-            if (btn) btn.setAttribute('disabled', 'true');
-
-            if (contactForm.hasAttribute('data-demo')) {
-                e.preventDefault();
-                window.location.href = contactForm.getAttribute('data-thanks') || 'thanks.html';
-            }
-        });
-    }
+    if (contactForm) setupContactForm(contactForm);
 
     // ── Mobile Navigation Drawer (.menu-toggle 搭載ページ共通：index / case-* / media-*・Designer設計 2026-12-18) ──
     const menuToggle = document.querySelector('.menu-toggle');
@@ -982,3 +965,148 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+function setupContactForm(form) {
+    // 上限と文は受付（contact.php）と同じにする
+    const CONTACT_LIMITS = { name: 100, company: 100, email: 254, message: 5000 };
+    const TIMEOUT_MS = 20000;
+    const FIELDS = ['name', 'company', 'email', 'category', 'message'];
+    const EMAIL_LABEL = '[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?';
+    const EMAIL_FORMAT = new RegExp(`^[a-zA-Z0-9.!#$%&'*+/=?^_\`{|}~-]+@${EMAIL_LABEL}(?:\\.${EMAIL_LABEL})+$`);
+    const KEPT = '入力内容はこの画面に残っています。';
+    const TWICE = '同じ内容が2回届いても問題ありません。';
+    // 受付が「失敗」と答えた時だけ言い切る。答えが読めない時は、届いた可能性があるので言い切らない
+    const NOTICES = {
+        failed: ['送信できませんでした', `${KEPT}少し待ってからもう一度送信するか、お電話でご連絡ください。`],
+        rate: ['送信できませんでした', `短い時間に送信が続いたため、今回は送信できませんでした。${KEPT}しばらく待ってからもう一度送信してください。お急ぎの方は、お電話でご連絡ください。`],
+        timeout: ['送信できたか確認できませんでした', `時間がかかりすぎたため、確認できませんでした。${KEPT}もう一度送信するか、お電話でご連絡ください。${TWICE}`],
+        unknown: ['送信できたか確認できませんでした', `${KEPT}通信の状態を確かめてもう一度送信するか、お電話でご連絡ください。${TWICE}`]
+    };
+
+    const button = form.querySelector('.submit-btn');
+    const buttonText = button.querySelector('.btn-text');
+    const status = form.querySelector('[data-form-status]');
+    const live = form.querySelector('[data-form-live]');
+    const field = (id) => form.querySelector(`#${id}`);
+    const normalLabel = buttonText.textContent;
+    let sending = false;
+
+    // JSが動く時だけ独自の検査にする（動かない時はブラウザ標準の検査が残る）
+    form.noValidate = true;
+
+    const setSending = (on, label) => {
+        sending = on;
+        buttonText.textContent = label;
+        if (on) {
+            button.setAttribute('aria-disabled', 'true');
+            form.setAttribute('aria-busy', 'true');
+        } else {
+            button.removeAttribute('aria-disabled');
+            form.removeAttribute('aria-busy');
+        }
+        live.textContent = on ? '送信しています。このままお待ちください。' : '';
+    };
+
+    const setFieldError = (id, text) => {
+        const error = form.querySelector(`#${id}-error`);
+        error.textContent = text || '';
+        error.hidden = !text;
+        if (text) field(id).setAttribute('aria-invalid', 'true');
+        else field(id).removeAttribute('aria-invalid');
+    };
+
+    const showFieldErrors = (errors) => {
+        FIELDS.forEach((id) => setFieldError(id, errors[id]));
+        const first = field(FIELDS.find((id) => errors[id]));
+        live.textContent = 'まだ送信されていません。赤字の項目をご確認ください。';
+        first.focus({ preventScroll: true });
+        first.scrollIntoView({ block: 'center' });
+    };
+
+    const showNotice = ([heading, body]) => {
+        const strong = document.createElement('strong');
+        strong.textContent = heading;
+        const text = document.createElement('div');
+        text.textContent = body;
+        const tel = document.createElement('a');
+        tel.href = 'tel:0562513167';
+        tel.textContent = '0562-51-3167';
+        status.replaceChildren(strong, text, tel);
+        status.hidden = false;
+        status.focus({ preventScroll: true });
+        status.scrollIntoView({ block: 'nearest' });
+    };
+
+    const validate = () => {
+        const errors = {};
+        const value = (id) => field(id).value.trim();
+        const length = (text) => Array.from(text).length;
+        if (!value('name')) errors.name = 'お名前を入力してください。';
+        else if (length(value('name')) > CONTACT_LIMITS.name) errors.name = `お名前は${CONTACT_LIMITS.name}文字以内で入力してください。`;
+        if (length(value('company')) > CONTACT_LIMITS.company) errors.company = `貴社名は${CONTACT_LIMITS.company}文字以内で入力してください。`;
+        if (!value('email')) errors.email = 'メールアドレスを入力してください。';
+        else if (value('email').length > CONTACT_LIMITS.email || !EMAIL_FORMAT.test(value('email'))) errors.email = 'メールアドレスの形をご確認ください（例：name@example.com）。';
+        if (!value('category')) errors.category = 'お問い合わせ種別を選んでください。';
+        const count = length(field('message').value);
+        if (!value('message')) errors.message = 'お問い合わせ内容を入力してください。';
+        else if (count > CONTACT_LIMITS.message) errors.message = `お問い合わせ内容は${CONTACT_LIMITS.message}文字以内で入力してください（今は${count}文字です）。`;
+        return errors;
+    };
+
+    // 受付の答えを { ok } か { errors } か { notice } にする。JSONの ok:true 以外は成功にしない
+    const send = async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+        try {
+            const response = await fetch(form.getAttribute('action'), {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+                body: new URLSearchParams(new FormData(form)),
+                credentials: 'omit',
+                redirect: 'error',
+                signal: controller.signal
+            });
+            const result = await response.json();
+            if (response.ok && result.ok === true) return { ok: true };
+            if (response.ok || result.ok !== false) return { notice: NOTICES.unknown };
+            if (result.errors && FIELDS.some((id) => result.errors[id])) return { errors: result.errors };
+            return { notice: result.code === 'rate' ? NOTICES.rate : NOTICES.failed };
+        } catch (error) {
+            return { notice: controller.signal.aborted ? NOTICES.timeout : NOTICES.unknown };
+        } finally {
+            clearTimeout(timer);
+        }
+    };
+
+    FIELDS.forEach((id) => {
+        ['input', 'change'].forEach((type) => field(id).addEventListener(type, () => setFieldError(id, '')));
+    });
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (sending) return;
+        status.hidden = true;
+        live.textContent = '';
+        const errors = validate();
+        if (Object.keys(errors).length) {
+            showFieldErrors(errors);
+            return;
+        }
+        FIELDS.forEach((id) => setFieldError(id, ''));
+
+        setSending(true, '送信中…');
+        const result = await send();
+        if (result.ok) {
+            window.location.assign(form.getAttribute('data-thanks'));
+            return;
+        }
+        setSending(false, 'もう一度送信する');
+        if (result.errors) showFieldErrors(result.errors);
+        else showNotice(result.notice);
+    });
+
+    // 完了ページから「戻る」で復元された時に、送信中のまま固まらないようにする
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) setSending(false, normalLabel);
+    });
+}

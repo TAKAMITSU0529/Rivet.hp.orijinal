@@ -1,0 +1,4 @@
+            <!-- 停止版：contact.html の <form …> から </form> までを、このファイルの中身と置き換える -->
+            <div class="form-card">
+                <p style="line-height: 1.8;">現在、フォームでの受付を停止しています。<br>お手数ですが、お電話（<a href="tel:0562513167" style="color: #047857; text-decoration: underline; white-space: nowrap;">0562-51-3167</a>）でご連絡ください。</p>
+            </div>
